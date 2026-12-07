@@ -1,0 +1,99 @@
+{
+  "run": "runs/20261207T203828Z_medqa_dev_full_norag_t1.01",
+  "questions": 30,
+  "s105low_valid": 30,
+  "s105low_confidence_missing": 0,
+  "s105low_confidence_histogram": {
+    "0.82": 1,
+    "0.85": 2,
+    "0.9": 2,
+    "0.92": 1,
+    "0.93": 1,
+    "0.95": 20,
+    "0.99": 2,
+    "1.0": 1
+  },
+  "s105low_correct": 26,
+  "table": [
+    {
+      "threshold": 0.0,
+      "escalation_rate_pct": 0.0,
+      "catfish_rate_pct": 0.0,
+      "adaptive_correct": 26,
+      "full_norag_correct": 26,
+      "full_norag_cost_rs_per_q": 0.0801
+    },
+    {
+      "threshold": 0.82,
+      "escalation_rate_pct": 0.0,
+      "catfish_rate_pct": 0.0,
+      "adaptive_correct": 26,
+      "full_norag_correct": 26,
+      "full_norag_cost_rs_per_q": 0.0801
+    },
+    {
+      "threshold": 0.85,
+      "escalation_rate_pct": 3.3,
+      "catfish_rate_pct": 0.0,
+      "adaptive_correct": 26,
+      "full_norag_correct": 26,
+      "full_norag_cost_rs_per_q": 0.0947
+    },
+    {
+      "threshold": 0.9,
+      "escalation_rate_pct": 10.0,
+      "catfish_rate_pct": 6.7,
+      "adaptive_correct": 26,
+      "full_norag_correct": 26,
+      "full_norag_cost_rs_per_q": 0.133
+    },
+    {
+      "threshold": 0.92,
+      "escalation_rate_pct": 16.7,
+      "catfish_rate_pct": 6.7,
+      "adaptive_correct": 26,
+      "full_norag_correct": 26,
+      "full_norag_cost_rs_per_q": 0.1521
+    },
+    {
+      "threshold": 0.93,
+      "escalation_rate_pct": 20.0,
+      "catfish_rate_pct": 6.7,
+      "adaptive_correct": 26,
+      "full_norag_correct": 26,
+      "full_norag_cost_rs_per_q": 0.1559
+    },
+    {
+      "threshold": 0.95,
+      "escalation_rate_pct": 23.3,
+      "catfish_rate_pct": 6.7,
+      "adaptive_correct": 26,
+      "full_norag_correct": 26,
+      "full_norag_cost_rs_per_q": 0.1582
+    },
+    {
+      "threshold": 0.99,
+      "escalation_rate_pct": 90.0,
+      "catfish_rate_pct": 20.0,
+      "adaptive_correct": 26,
+      "full_norag_correct": 26,
+      "full_norag_cost_rs_per_q": 0.2314
+    },
+    {
+      "threshold": 1.0,
+      "escalation_rate_pct": 96.7,
+      "catfish_rate_pct": 20.0,
+      "adaptive_correct": 26,
+      "full_norag_correct": 26,
+      "full_norag_cost_rs_per_q": 0.2353
+    },
+    {
+      "threshold": 1.01,
+      "escalation_rate_pct": 100.0,
+      "catfish_rate_pct": 20.0,
+      "adaptive_correct": 26,
+      "full_norag_correct": 26,
+      "full_norag_cost_rs_per_q": 0.2382
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "mode": "adaptive",
+  "dataset": "medqa_dev",
+  "data_sha256": "6b643fef1f381f9bcfb4d54d5c11257d0a538df8e90fb94e35c0d464f31eb76f",
+  "question_ids": [
+    "medqa-train-02862",
+    "medqa-train-09261",
+    "medqa-train-09017",
+    "medqa-train-06444",
+    "medqa-train-05770",
+    "medqa-train-02088",
+    "medqa-train-00864",
+    "medqa-train-02099",
+    "medqa-train-02633",
+    "medqa-train-08347",
+    "medqa-train-02681",
+    "medqa-train-07782",
+    "medqa-train-06429",
+    "medqa-train-00253",
+    "medqa-train-08775",
+    "medqa-train-04600",
+    "medqa-train-08313",
+    "medqa-train-04619",
+    "medqa-train-09131",
+    "medqa-train-03035",
+    "medqa-train-05237",
+    "medqa-train-09316",
+    "medqa-train-05385",
+    "medqa-train-06934",
+    "medqa-train-02207",
+    "medqa-train-01732",
+    "medqa-train-05651",
+    "medqa-train-03336",
+    "medqa-train-06062",
+    "medqa-train-00399"
+  ],
+  "limit": null,
+  "threshold": 1.01,
+  "docs_sha256": null,
+  "code_sha256": "c487101cabd10de21ae9d5602920077496cfc6de1c14337a0f8c818cb46a2650",
+  "frozen_code_sha256": null,
+  "git_commit": "437f1fc5e3bf88838e092cda9f841622f64e2b3c",
+  "models": {
+    "s105low": {
+      "model_id": "sarvam-105b",
+      "host": "api.sarvam.ai",
+      "extra_body": {
+        "reasoning_effort": "low"
+      }
+    },
+    "sarvam105": {
+      "model_id": "sarvam-105b",
+      "host": "api.sarvam.ai",
+      "extra_body": {
+        "reasoning_effort": "medium"
+      }
+    },
+    "s105conv": {
+      "model_id": "sarvam-105b-conversations",
+      "host": "api.sarvam.ai",
+      "extra_body": {
+        "reasoning_effort": "low"
+      }
+    }
+  },
+  "prices": {
+    "s105low": {
+      "input": 15,
+      "output": 60,
+      "source": "Not yet confirmed on the user's dashboard. Conservative (highest) published Sarvam-105B rate found 2026-12-08: Rs 15 / 60 per 1M input / output (Token Factory introductory rate Rs 10 / 25). Rs figures can be recomputed from logged tokens once confirmed.",
+      "checked": "2026-12-08"
+    },
+    "sarvam105": {
+      "input": 15,
+      "output": 60,
+      "source": "Not yet confirmed on the user's dashboard. Conservative (highest) published Sarvam-105B rate found 2026-12-08: Rs 15 / 60 per 1M input / output (Token Factory introductory rate Rs 10 / 25). Rs figures can be recomputed from logged tokens once confirmed.",
+      "checked": "2026-12-08"
+    },
+    "s105conv": {
+      "input": 15,
+      "output": 60,
+      "source": "Assumed equal to Sarvam-105B (not separately listed); Not yet confirmed on the user's dashboard. Conservative (highest) published Sarvam-105B rate found 2026-12-08: Rs 15 / 60 per 1M input / output (Token Factory introductory rate Rs 10 / 25). Rs figures can be recomputed from logged tokens once confirmed.",
+      "checked": "2026-12-08"
+    }
+  },
+  "mock": false,
+  "created_utc": "20261207T203828Z"
+}
