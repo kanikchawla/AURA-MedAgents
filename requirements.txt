@@ -1,3 +1,13 @@
+# Core pipeline
 openai==3.65.0
 python-dotenv==1.2.4
 pyarrow==26.0.1
+# Translation (IndicTrans2, local) and chrF++
+torch==2.15.0
+transformers==4.57.6   # IndicTransToolkit 1.1.1 and the IndicTrans2 model code break on transformers 5.x
+tokenizers==0.22.2
+huggingface_hub==0.36.2
+safetensors==0.8.0
+sentencepiece==0.2.3
+IndicTransToolkit==1.1.1
+sacrebleu==2.6.0
