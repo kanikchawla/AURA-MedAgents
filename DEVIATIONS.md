@@ -123,6 +123,15 @@ Tests use the standard-library `unittest` (not pytest) and BM25 is a small built
 implementation (k1 = 1.5, b = 0.75) instead of `rank-bm25`, so nothing new was installed.
 RAG code is tested on a toy corpus only; no corpus exists (D4). *Decided by: Claude.*
 
+### D17 (2026-12-08): Architecture confirmed as implemented
+The user confirmed the pipeline in `aura/pipeline.py` as is, before any paid run:
+(1) after escalation Sarvam-30B's answer counts as one of three votes, and "all agree" means all
+three; (2) Catfish runs on disagreement or a failed agent (D2); (3) a missing confidence
+escalates (D10); (4) the Catfish prompt shows model names, as in the draft; (5) the threshold is
+chosen on dev only by the D14 sweep, with the choice rule still to be decided (O6); (6) Krutrim-2-12B
+is required for `krutrim`, `adaptive` and `full_norag`; if it is unavailable, stop and ask.
+*Decided by: user (2026-12-08).*
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only
