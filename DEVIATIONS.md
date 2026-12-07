@@ -5,7 +5,12 @@ Every design decision, every deviation from the original architecture or the dra
 date, what changed, why, and who decided it.
 
 ## Frozen code hash
-_Not frozen yet. `scripts/freeze.py` will record the SHA-256 and git commit here before any test run._
+- Frozen 2026-12-07T21:43:17Z (2026-12-08 03:13 IST): code SHA-256
+  `c5b25da428b86e444ff73897587d994d39e43f7f964c961b44e46a4fdbe5dd9e` at commit `b88b089db972`,
+  threshold 0.92. Covers `aura/*.py`, `scripts/run.py`, `config/prices.json`,
+  `config/run_settings.json` (record: `config/code_freeze.json`). Prices are the provisional
+  Rs 15 / 60 per 1M tokens (D18); confirmed prices would change only the Rs figures, which can be
+  recomputed from logged tokens without re-running.
 
 ## Decisions
 

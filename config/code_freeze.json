@@ -1,0 +1,17 @@
+{
+  "code_sha256": "c5b25da428b86e444ff73897587d994d39e43f7f964c961b44e46a4fdbe5dd9e",
+  "git_commit": "b88b089db972018cc5d265a68223005b5ac91166",
+  "files": [
+    "aura/__init__.py",
+    "aura/clients.py",
+    "aura/parse.py",
+    "aura/pipeline.py",
+    "aura/report.py",
+    "aura/freeze.py",
+    "scripts/run.py",
+    "config/prices.json",
+    "config/run_settings.json"
+  ],
+  "threshold": 0.92,
+  "frozen_utc": "2026-12-07T21:43:17+00:00"
+}
