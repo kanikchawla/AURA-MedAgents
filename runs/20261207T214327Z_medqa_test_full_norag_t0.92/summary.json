@@ -1,0 +1,51 @@
+{
+  "mode": "full_norag",
+  "questions": 150,
+  "correct": 135,
+  "accuracy_pct": 90.0,
+  "final_valid_pct": 100.0,
+  "final_unparsed": 0,
+  "agent_calls": 226,
+  "agent_replies_unparsed": 5,
+  "parse_methods": {
+    "json": 220,
+    "unparsed": 5,
+    "regex_key": 1
+  },
+  "finish_reasons": {
+    "stop": 221,
+    "length": 5
+  },
+  "empty_replies": 5,
+  "length_cutoffs": 5,
+  "failed_calls": 0,
+  "calls_per_question": 1.507,
+  "tokens_per_question": 2918.5,
+  "reasoning_tokens_per_question": 2259.2,
+  "calls_missing_usage": 0,
+  "cost_rs_standalone": 22.844,
+  "cost_rs_new_this_run": 2.6522,
+  "real_calls_this_run": 14,
+  "cache_hits": 212,
+  "model_seconds_per_question": 5.98,
+  "escalations": 31,
+  "escalation_rate_pct": 20.67,
+  "escalation_reasons": {
+    "low_confidence": 29,
+    "initial_invalid": 2
+  },
+  "agreement": {
+    "all_agree": 17,
+    "disagree": 12,
+    "agent_failed": 2
+  },
+  "catfish_runs": 14,
+  "catfish_rate_pct": 9.33,
+  "catfish_invalid": 1,
+  "catfish_helped": 0,
+  "catfish_hurt": 0,
+  "run_folder": "runs/20261207T214327Z_medqa_test_full_norag_t0.92",
+  "complete": true,
+  "spent_rs_this_invocation": 38.2307,
+  "spent_rs_all_time": 48.7958
+}
