@@ -4,13 +4,13 @@ Examples
   Offline, no API calls, no cost (writes to runs_mock/):
     .venv/bin/python scripts/run.py --mock --dataset medqa_dev --modes all_norag --threshold 0.8
   Dev pilot (paid; needs prices in config/prices.json and keys in the environment / .env):
-    .venv/bin/python scripts/run.py --dataset medqa_dev --modes sarvam30,krutrim,sarvam105 --max-spend-rs 50
+    .venv/bin/python scripts/run.py --dataset medqa_dev --modes s105low,krutrim,sarvam105 --max-spend-rs 50
   Test (paid; needs a frozen code hash and the threshold in config/run_settings.json):
     .venv/bin/python scripts/run.py --dataset medqa_test --modes adaptive --max-spend-rs 200
   Finish an interrupted run in its own folder:
     .venv/bin/python scripts/run.py --resume runs/<folder> --max-spend-rs 50
 
-Mode groups: all_norag = sarvam30,krutrim,sarvam105,adaptive,full_norag.
+Mode groups: all_norag = s105low,krutrim,sarvam105,adaptive,full_norag.
 Exit codes: 0 done, 2 stopped (auth error, budget guard or early-failure guard); partial
 results stay in the run folder and can be finished with --resume.
 """
@@ -35,10 +35,10 @@ from aura.freeze import code_hash, frozen_hash  # noqa: E402
 from aura.pipeline import BASELINES, BM25, MODES, MULTI, Pipeline  # noqa: E402
 from aura.report import summarize  # noqa: E402
 
-GROUPS = {"all_norag": ["sarvam30", "krutrim", "sarvam105", "adaptive", "full_norag"],
+GROUPS = {"all_norag": ["s105low", "krutrim", "sarvam105", "adaptive", "full_norag"],
           "baselines": list(BASELINES)}
-NEEDS = {"sarvam30": {"sarvam30"}, "krutrim": {"krutrim"}, "sarvam105": {"sarvam105"},
-         **{m: {"sarvam30", "krutrim", "sarvam105"} for m in MULTI}}
+NEEDS = {"s105low": {"s105low"}, "krutrim": {"krutrim"}, "sarvam105": {"sarvam105"},
+         **{m: {"s105low", "krutrim", "sarvam105"} for m in MULTI}}
 EARLY_FAIL = 5  # stop if a model's first 5 fresh replies are all unusable
 
 
@@ -64,7 +64,7 @@ def load_questions(path: Path) -> list[dict]:
 
 
 def mock_specs() -> dict[str, ModelSpec]:
-    return {k: ModelSpec(k, f"{k}-mock", "mock://local", "NONE") for k in ("sarvam30", "krutrim", "sarvam105")}
+    return {k: ModelSpec(k, f"{k}-mock", "mock://local", "NONE") for k in ("s105low", "krutrim", "sarvam105")}
 
 
 def main() -> int:

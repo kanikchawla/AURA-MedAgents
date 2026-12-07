@@ -1,9 +1,10 @@
 """AURA-MedAgents pipeline: prompts, optional BM25 retrieval, adaptive escalation and Catfish.
 
 Modes
-  sarvam30 | krutrim | sarvam105   single-model baselines (one independent assessment)
-  adaptive     Sarvam-30B first; below threshold (or invalid) -> Krutrim-2 + Sarvam-105B,
-               majority vote over valid agents (ties: sarvam105 > sarvam30 > krutrim)
+  s105low | krutrim | sarvam105   single-model baselines (one independent assessment)
+               s105low = Sarvam-105B, reasoning_effort low; sarvam105 = Sarvam-105B, effort medium
+  adaptive     s105low first; below threshold (or invalid) -> Krutrim-2 + sarvam105 (medium),
+               majority vote over valid agents (ties: sarvam105 > s105low > krutrim)
   full_norag   adaptive + Selective Catfish when agents disagree or one failed (D2)
   rag          adaptive with BM25 passages given to the escalation agents
   full         rag + Selective Catfish
@@ -19,10 +20,10 @@ from collections import Counter
 from .clients import Caller
 from .parse import parse_reply
 
-BASELINES = ("sarvam30", "krutrim", "sarvam105")
+BASELINES = ("s105low", "krutrim", "sarvam105")
 MULTI = ("adaptive", "full_norag", "rag", "full")
 MODES = BASELINES + MULTI
-PRIORITY = {"sarvam105": 2, "sarvam30": 1, "krutrim": 0}
+PRIORITY = {"sarvam105": 2, "s105low": 1, "krutrim": 0}
 ROLE_INDEPENDENT = "Independent clinical assessment"
 ROLE_CATFISH = ("Catfish critic and final adjudicator: challenge competing diagnoses "
                 "and correct errors")
@@ -100,7 +101,7 @@ class Pipeline:
         else:
             if self.threshold is None:
                 raise ValueError("multi-agent modes need --threshold")
-            first = self.agent("sarvam30", q, ROLE_INDEPENDENT, [], calls)
+            first = self.agent("s105low", q, ROLE_INDEPENDENT, [], calls)
             agents = [first]
             final = first
             if not first["valid"]:

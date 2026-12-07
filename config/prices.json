@@ -3,8 +3,23 @@
   "unit": "rupees per 1,000,000 tokens",
   "note": "Fill from the providers' official pricing pages before any paid run; record the URL and date checked. Paid runs refuse to start while any price they need is null. Reasoning tokens are assumed to be billed inside completion_tokens.",
   "models": {
-    "sarvam30":  {"input": null, "output": null, "source": null, "checked": null},
-    "sarvam105": {"input": null, "output": null, "source": null, "checked": null},
-    "krutrim":   {"input": null, "output": null, "source": null, "checked": null}
+    "s105low": {
+      "input": 15,
+      "output": 60,
+      "source": "Not yet confirmed on the user's dashboard. Conservative (highest) published Sarvam-105B rate found 2026-12-08: Rs 15 / 60 per 1M input / output (Token Factory introductory rate Rs 10 / 25). Rs figures can be recomputed from logged tokens once confirmed.",
+      "checked": "2026-12-08"
+    },
+    "sarvam105": {
+      "input": 15,
+      "output": 60,
+      "source": "Not yet confirmed on the user's dashboard. Conservative (highest) published Sarvam-105B rate found 2026-12-08: Rs 15 / 60 per 1M input / output (Token Factory introductory rate Rs 10 / 25). Rs figures can be recomputed from logged tokens once confirmed.",
+      "checked": "2026-12-08"
+    },
+    "krutrim": {
+      "input": null,
+      "output": null,
+      "source": null,
+      "checked": null
+    }
   }
 }

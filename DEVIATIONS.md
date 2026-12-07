@@ -132,6 +132,18 @@ chosen on dev only by the D14 sweep, with the choice rule still to be decided (O
 is required for `krutrim`, `adaptive` and `full_norag`; if it is unavailable, stop and ask.
 *Decided by: user (2026-12-08).*
 
+### D18 (2026-12-08): Sarvam-30B replaced by Sarvam-105B at low reasoning effort (option 1)
+`sarvam-30b` is deprecated on the API (O1). The user chose option 1: the first answerer is
+Sarvam-105B with `reasoning_effort=low` (mode/key `s105low`), and the escalation agent, the
+`sarvam105` baseline and the Catfish adjudicator use Sarvam-105B with `reasoning_effort=medium`.
+Medium rather than high was chosen by Claude because the default effort already produced empty,
+length-cut replies at 4,096 tokens in the user's Colab; this can be revisited on dev.
+Consequence: the "cheap first" stage saves reasoning tokens, not model size, and the first stage and
+the escalation agent are the same underlying model (less heterogeneity than the original design).
+Prices in `config/prices.json` are set to the highest published 105B rate (Rs 15 / 60 per 1M
+tokens), not yet confirmed on the user's dashboard; Rs can be recomputed from logged tokens.
+*Decided by: user (option 1, 2026-12-08); effort level and provisional prices by Claude.*
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only

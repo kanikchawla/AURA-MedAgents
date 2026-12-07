@@ -38,17 +38,17 @@ class MockBackend:
         letters = "ABCD"
         catfish = "Catfish" in prompt
         if "[SPLIT]" in prompt and not catfish:
-            ans = {"sarvam30": "A", "krutrim": "B", "sarvam105": "C"}[spec.key]
+            ans = {"s105low": "A", "krutrim": "B", "sarvam105": "C"}[spec.key]
         elif gold and (catfish or h % 10 < 6):
             ans = gold.group(1)
         else:
             ans = letters[h % 4]
-        conf = 0.55 if "[LOWCONF]" in prompt and spec.key == "sarvam30" else round(0.6 + (h % 40) / 100, 2)
+        conf = 0.55 if "[LOWCONF]" in prompt and spec.key == "s105low" else round(0.6 + (h % 40) / 100, 2)
         body = json.dumps({"answer": ans, "confidence": conf, "explanation": "mock rationale", "evidence_ids": []})
         finish = "stop"
-        if "[EMPTY]" in prompt and spec.key == "sarvam30":
+        if "[EMPTY]" in prompt and spec.key == "s105low":
             body = ""
-        elif "[LENGTH]" in prompt and spec.key == "sarvam30":
+        elif "[LENGTH]" in prompt and spec.key == "s105low":
             body, finish = "", "length"
         elif "[MESSY]" in prompt:
             body = f"Sure! Here is my answer:\n```json\n{body}\n```\nHope this helps."

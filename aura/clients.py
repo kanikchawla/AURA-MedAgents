@@ -43,10 +43,13 @@ class ModelSpec:
 
 def model_specs() -> dict[str, ModelSpec]:
     """Model table. Krutrim's URL and ID come from the environment (KRUTRIM_BASE_URL, KRUTRIM_MODEL_ID)."""
-    low = {"reasoning_effort": "low"}
+    # sarvam-30b is deprecated on the API (ping 2026-12-08), so the first answerer is Sarvam-105B at
+    # low reasoning effort and the escalation / Catfish agent is Sarvam-105B at medium effort (D18).
     specs = {
-        "sarvam30": ModelSpec("sarvam30", "sarvam-30b", SARVAM_BASE_URL, "SARVAM_API_KEY", low),
-        "sarvam105": ModelSpec("sarvam105", "sarvam-105b", SARVAM_BASE_URL, "SARVAM_API_KEY", low),
+        "s105low": ModelSpec("s105low", "sarvam-105b", SARVAM_BASE_URL, "SARVAM_API_KEY",
+                             {"reasoning_effort": "low"}),
+        "sarvam105": ModelSpec("sarvam105", "sarvam-105b", SARVAM_BASE_URL, "SARVAM_API_KEY",
+                               {"reasoning_effort": "medium"}),
     }
     ku, km = os.getenv("KRUTRIM_BASE_URL"), os.getenv("KRUTRIM_MODEL_ID")
     if ku and km:

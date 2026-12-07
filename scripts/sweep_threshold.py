@@ -4,9 +4,9 @@ Usage:  .venv/bin/python scripts/sweep_threshold.py runs/<..._medqa_dev_full_nor
 
 The run must use --threshold above 1 so every question escalates. Because the escalation calls
 do not depend on the threshold, the outcome for any threshold t is exact:
-  Sarvam-30B valid with confidence >= t  -> its answer, no escalation
+  Sarvam-105B (low effort) valid with confidence >= t  -> its answer, no escalation
   otherwise                              -> the logged vote (adaptive) / Catfish result (full_norag)
-Also prints the Sarvam-30B confidence histogram, to judge whether confidence is a usable trigger.
+Also prints the Sarvam-105B (low effort) confidence histogram, to judge whether confidence is a usable trigger.
 Writes threshold_sweep.json next to the run (a derived file).
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ def main() -> int:
     rows = [json.loads(x) for x in (run / "results.jsonl").read_text().splitlines() if x.strip()]
     n = len(rows)
     first = [r["agents"][0] for r in rows]
-    assert all(a["model"] == "sarvam30" for a in first)
+    assert all(a["model"] == "s105low" for a in first)
     confs = sorted({a["confidence"] for a in first if a["valid"] and a["confidence"] is not None})
     grid = sorted(set([0.0] + confs + [1.01]))
 
@@ -55,10 +55,10 @@ def main() -> int:
                       "full_norag_cost_rs_per_q": round(cost_full / n, 4)})
     hist = Counter(round(a["confidence"], 2) for a in first if a["valid"] and a["confidence"] is not None)
     out = {"run": str(run), "questions": n,
-           "sarvam30_valid": sum(a["valid"] for a in first),
-           "sarvam30_confidence_missing": sum(a["valid"] and a["confidence"] is None for a in first),
-           "sarvam30_confidence_histogram": dict(sorted(hist.items())),
-           "sarvam30_correct": sum(a["answer"] == r["gold"] for r, a in zip(rows, first)),
+           "s105low_valid": sum(a["valid"] for a in first),
+           "s105low_confidence_missing": sum(a["valid"] and a["confidence"] is None for a in first),
+           "s105low_confidence_histogram": dict(sorted(hist.items())),
+           "s105low_correct": sum(a["answer"] == r["gold"] for r, a in zip(rows, first)),
            "table": table}
     (run / "threshold_sweep.json").write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps({k: v for k, v in out.items() if k != "table"}, indent=2))
