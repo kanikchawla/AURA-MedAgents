@@ -4,6 +4,7 @@
 !.env.example
 *.key
 *secret*
+!scripts/check_secrets.py
 *credential*
 
 # Environments and caches
