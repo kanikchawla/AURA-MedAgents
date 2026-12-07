@@ -1,0 +1,4 @@
+{"provider": "sarvam", "check": "models.list", "models": ["sarvam-105b", "sarvam-105b-conversations"]}
+{"provider": "sarvam", "check": "chat", "model": "sarvam-30b", "max_tokens": 8192, "extra_body": {"reasoning_effort": "low"}, "ok": false, "error_type": "BadRequestError", "status_code": 400, "message": "Model 'sarvam-30b' has been deprecated. Please use one of the available models instead: sarvam-105b, sarvam-105b-conversations.", "seconds": 0.49}
+{"provider": "sarvam", "check": "chat", "model": "sarvam-105b", "max_tokens": 8192, "extra_body": {"reasoning_effort": "low"}, "ok": true, "finish_reason": "stop", "content": "\n{\"answer\": \"B\", \"confidence\": 1.0}", "empty": false, "prompt_tokens": 64, "completion_tokens": 380, "reasoning_tokens": 363, "returned_model": "sarvam-105b", "seconds": 0.98}
+{"provider": "krutrim", "check": "skipped", "reason": "KRUTRIM_API_KEY / KRUTRIM_BASE_URL not set"}

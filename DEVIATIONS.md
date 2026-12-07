@@ -155,3 +155,10 @@ is required for `krutrim`, `adaptive` and `full_norag`; if it is unavailable, st
   refuses to start. They must be filled from the providers' official pricing pages (URL and date
   recorded) before the dev pilot.
 - **O6 (2026-12-08): Threshold choice rule** (see D14) needs the user's decision before freezing.
+- **O1 update (2026-12-08): `sarvam-30b` is deprecated on the API.** Ping
+  `runs/ping_20261207T194452Z/` (user's key): `models.list` returns only `sarvam-105b` and
+  `sarvam-105b-conversations`; a chat call to `sarvam-30b` returned HTTP 400 "Model 'sarvam-30b'
+  has been deprecated". `sarvam-105b` works with `reasoning_effort=low`, `max_tokens=8192`:
+  finish_reason=stop, 64 prompt + 380 completion tokens (363 reasoning), 0.98 s. The first-stage
+  model must be substituted; **waiting for the user's choice** (no design change made).
+- **O2 update (2026-12-08):** Krutrim not checked: no `KRUTRIM_*` variables in `.env`.
