@@ -84,9 +84,12 @@ def main() -> int:
     if sk:
         s = OpenAI(api_key=sk, base_url=SARVAM_BASE_URL, timeout=120, max_retries=0)
         records.append({"provider": "sarvam", "check": "models.list", **list_models(s)})
-        for m in ("sarvam-30b", "sarvam-105b"):
-            records.append({"provider": "sarvam", "check": "chat",
-                            **ping(s, m, {"reasoning_effort": "low"})})
+        models = sys.argv[1:] or ["sarvam-30b", "sarvam-105b"]  # e.g. ping.py sarvam-105b-conversations
+        for m in models:
+            rec = ping(s, m, {"reasoning_effort": "low"})
+            records.append({"provider": "sarvam", "check": "chat", **rec})
+            if not rec["ok"] and rec.get("status_code") == 400 and "reasoning" in (rec.get("message") or "").lower():
+                records.append({"provider": "sarvam", "check": "chat_no_reasoning_effort", **ping(s, m, None)})
     else:
         records.append({"provider": "sarvam", "check": "skipped", "reason": "SARVAM_API_KEY not set"})
 

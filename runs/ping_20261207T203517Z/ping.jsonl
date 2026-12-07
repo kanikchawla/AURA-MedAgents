@@ -1,0 +1,3 @@
+{"provider": "sarvam", "check": "models.list", "models": ["sarvam-105b", "sarvam-105b-conversations"]}
+{"provider": "sarvam", "check": "chat", "model": "sarvam-105b-conversations", "max_tokens": 8192, "extra_body": {"reasoning_effort": "low"}, "ok": true, "finish_reason": "stop", "content": "{\"answer\": \"B\", \"confidence\": 1.0}", "empty": false, "prompt_tokens": 68, "completion_tokens": 15, "reasoning_tokens": 0, "returned_model": "sarvam-105b-conversations", "seconds": 0.19}
+{"provider": "krutrim", "check": "skipped", "reason": "KRUTRIM_API_KEY / KRUTRIM_BASE_URL not set"}

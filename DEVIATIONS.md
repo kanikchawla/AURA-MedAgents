@@ -144,6 +144,32 @@ Prices in `config/prices.json` are set to the highest published 105B rate (Rs 15
 tokens), not yet confirmed on the user's dashboard; Rs can be recomputed from logged tokens.
 *Decided by: user (option 1, 2026-12-08); effort level and provisional prices by Claude.*
 
+### D19 (2026-12-08): Sarvam-only architecture (Krutrim dropped)
+The user has access to Sarvam only, so Krutrim-2-12B is dropped and the user approved this
+architecture (2026-12-08):
+- **Stage 1** `s105low`: Sarvam-105B, `reasoning_effort=low`, neutral role ("Independent clinical
+  assessment"), the same prompt as its baseline, so the baseline call is reused.
+- **Agent A** `sarvam105`: Sarvam-105B, `reasoning_effort=medium`, role "differential-diagnosis
+  specialist". No retrieved passages.
+- **Agent B** `s105conv`: `sarvam-105b-conversations`, role "evidence and guideline reviewer";
+  receives the BM25 passages in `rag`/`full`. A ping (`runs/ping_20261207T203517Z/`) showed it is a
+  non-reasoning variant: 0 reasoning tokens, 15 completion tokens, 0.19 s, valid JSON.
+- **Vote** over the 3 valid agents; a tie goes to sarvam105 > s105low > s105conv.
+- **Catfish**: Sarvam-105B, effort medium; each prior assessment now carries its model AND role.
+- **Baselines**: `s105low`, `sarvam105`, `s105conv`, all with the neutral role and no evidence.
+Consequences:
+(a) Agent A/B use role prompts, so escalation calls are new calls and do not reuse the baselines
+(D3 now applies only to stage 1 and to calls shared between `adaptive` and `full_norag`);
+(b) the agents differ by reasoning effort, variant (reasoning vs non-reasoning), role and
+evidence, not by vendor. The report must state this as a limitation: "heterogeneous roles and
+variants within one Indian LLM family";
+(c) D17 points 1, 4 and 6 are superseded: the three voters are s105low, Agent A and Agent B; the
+Catfish prompt shows model and role; Krutrim is no longer required;
+(d) `s105conv` price assumed equal to Sarvam-105B (Rs 15 / 60 per 1M tokens) until confirmed.
+Also added: `scripts/run.py --runs-root` (mock runs only), so the end-to-end test uses a clean
+temporary cache; `scripts/ping.py <model ...>` to check named models.
+*Decided by: user (architecture, 2026-12-08); role wording and tie order by Claude, may be tuned on dev only.*
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only
@@ -174,3 +200,4 @@ tokens), not yet confirmed on the user's dashboard; Rs can be recomputed from lo
   finish_reason=stop, 64 prompt + 380 completion tokens (363 reasoning), 0.98 s. The first-stage
   model must be substituted; **waiting for the user's choice** (no design change made).
 - **O2 update (2026-12-08):** Krutrim not checked: no `KRUTRIM_*` variables in `.env`.
+- **O2 closed (2026-12-08):** Krutrim is not used (D19).

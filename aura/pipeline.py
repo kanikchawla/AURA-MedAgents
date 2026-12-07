@@ -1,12 +1,18 @@
 """AURA-MedAgents pipeline: prompts, optional BM25 retrieval, adaptive escalation and Catfish.
 
+Sarvam-only architecture (D19)
+  Stage 1    s105low  = Sarvam-105B, reasoning_effort low, neutral role (same prompt as its baseline)
+  Agent A    sarvam105 = Sarvam-105B, reasoning_effort medium, differential-diagnosis role
+  Agent B    s105conv = sarvam-105b-conversations (non-reasoning), guideline-reviewer role,
+             gets the BM25 passages in rag/full modes
+  Catfish    Sarvam-105B, reasoning_effort medium, sees every valid agent's answer and role
+
 Modes
-  s105low | krutrim | sarvam105   single-model baselines (one independent assessment)
-               s105low = Sarvam-105B, reasoning_effort low; sarvam105 = Sarvam-105B, effort medium
-  adaptive     s105low first; below threshold (or invalid) -> Krutrim-2 + sarvam105 (medium),
-               majority vote over valid agents (ties: sarvam105 > s105low > krutrim)
+  s105low | sarvam105 | s105conv   single-model baselines (neutral role, no evidence)
+  adaptive     stage 1; below threshold (or invalid) -> Agent A + Agent B,
+               majority vote over the 3 valid agents (ties: sarvam105 > s105low > s105conv)
   full_norag   adaptive + Selective Catfish when agents disagree or one failed (D2)
-  rag          adaptive with BM25 passages given to the escalation agents
+  rag          adaptive with BM25 passages given to Agent B
   full         rag + Selective Catfish
 """
 from __future__ import annotations
@@ -20,11 +26,16 @@ from collections import Counter
 from .clients import Caller
 from .parse import parse_reply
 
-BASELINES = ("s105low", "krutrim", "sarvam105")
+BASELINES = ("s105low", "sarvam105", "s105conv")
 MULTI = ("adaptive", "full_norag", "rag", "full")
 MODES = BASELINES + MULTI
-PRIORITY = {"sarvam105": 2, "s105low": 1, "krutrim": 0}
+PRIORITY = {"sarvam105": 2, "s105low": 1, "s105conv": 0}
 ROLE_INDEPENDENT = "Independent clinical assessment"
+ROLE_A = ("Differential-diagnosis specialist: systematically rule each option in or out "
+          "from the clinical findings")
+ROLE_B = ("Evidence and guideline reviewer: check each option against standard clinical "
+          "guidelines and first-line management")
+ESCALATION = (("sarvam105", ROLE_A, False), ("s105conv", ROLE_B, True))  # (model, role, gets evidence)
 ROLE_CATFISH = ("Catfish critic and final adjudicator: challenge competing diagnoses "
                 "and correct errors")
 
@@ -87,7 +98,7 @@ class Pipeline:
                       "reasoning_tokens": rec.get("reasoning_tokens"), "cost_rs": rec.get("cost_rs"),
                       "seconds": rec.get("seconds"), "attempts": rec.get("attempts"),
                       "error": rec.get("error"), "parse_method": parsed["method"]})
-        return {"model": model, "valid": parsed["answer"] is not None, **parsed}
+        return {"model": model, "role": role, "valid": parsed["answer"] is not None, **parsed}
 
     def run(self, q: dict, mode: str) -> dict:
         assert mode in MODES
@@ -116,8 +127,8 @@ class Pipeline:
                     if self.retriever is None:
                         raise ValueError("rag/full need a guidelines corpus")
                     evidence = self.retriever.top(q["question"])
-                for model in ("krutrim", "sarvam105"):
-                    agents.append(self.agent(model, q, ROLE_INDEPENDENT, evidence, calls))
+                for model, role, uses_evidence in ESCALATION:
+                    agents.append(self.agent(model, q, role, evidence if uses_evidence else [], calls))
                 valid = [a for a in agents if a["valid"]]
                 votes = Counter(a["answer"] for a in valid)
                 if valid:
@@ -127,7 +138,7 @@ class Pipeline:
                     "disagree" if len(votes) > 1 else "agent_failed")
                 if mode in ("full_norag", "full") and agreement != "all_agree":
                     catfish = True
-                    prior = [{k: a[k] for k in ("model", "answer", "confidence", "explanation", "evidence_ids")}
+                    prior = [{k: a[k] for k in ("model", "role", "answer", "confidence", "explanation", "evidence_ids")}
                              for a in valid]
                     reviewed = self.agent("sarvam105", q, ROLE_CATFISH, evidence, calls, prior)
                     catfish_valid = reviewed["valid"]

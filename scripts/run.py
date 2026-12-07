@@ -4,13 +4,13 @@ Examples
   Offline, no API calls, no cost (writes to runs_mock/):
     .venv/bin/python scripts/run.py --mock --dataset medqa_dev --modes all_norag --threshold 0.8
   Dev pilot (paid; needs prices in config/prices.json and keys in the environment / .env):
-    .venv/bin/python scripts/run.py --dataset medqa_dev --modes s105low,krutrim,sarvam105 --max-spend-rs 50
+    .venv/bin/python scripts/run.py --dataset medqa_dev --modes s105low,sarvam105,s105conv --max-spend-rs 50
   Test (paid; needs a frozen code hash and the threshold in config/run_settings.json):
     .venv/bin/python scripts/run.py --dataset medqa_test --modes adaptive --max-spend-rs 200
   Finish an interrupted run in its own folder:
     .venv/bin/python scripts/run.py --resume runs/<folder> --max-spend-rs 50
 
-Mode groups: all_norag = s105low,krutrim,sarvam105,adaptive,full_norag.
+Mode groups: all_norag = s105low,sarvam105,s105conv,adaptive,full_norag.
 Exit codes: 0 done, 2 stopped (auth error, budget guard or early-failure guard); partial
 results stay in the run folder and can be finished with --resume.
 """
@@ -35,10 +35,10 @@ from aura.freeze import code_hash, frozen_hash  # noqa: E402
 from aura.pipeline import BASELINES, BM25, MODES, MULTI, Pipeline  # noqa: E402
 from aura.report import summarize  # noqa: E402
 
-GROUPS = {"all_norag": ["s105low", "krutrim", "sarvam105", "adaptive", "full_norag"],
+GROUPS = {"all_norag": ["s105low", "sarvam105", "s105conv", "adaptive", "full_norag"],
           "baselines": list(BASELINES)}
-NEEDS = {"s105low": {"s105low"}, "krutrim": {"krutrim"}, "sarvam105": {"sarvam105"},
-         **{m: {"s105low", "krutrim", "sarvam105"} for m in MULTI}}
+NEEDS = {"s105low": {"s105low"}, "sarvam105": {"sarvam105"}, "s105conv": {"s105conv"},
+         **{m: {"s105low", "sarvam105", "s105conv"} for m in MULTI}}
 EARLY_FAIL = 5  # stop if a model's first 5 fresh replies are all unusable
 
 
@@ -64,7 +64,7 @@ def load_questions(path: Path) -> list[dict]:
 
 
 def mock_specs() -> dict[str, ModelSpec]:
-    return {k: ModelSpec(k, f"{k}-mock", "mock://local", "NONE") for k in ("s105low", "krutrim", "sarvam105")}
+    return {k: ModelSpec(k, f"{k}-mock", "mock://local", "NONE") for k in ("s105low", "sarvam105", "s105conv")}
 
 
 def main() -> int:
@@ -77,6 +77,7 @@ def main() -> int:
     p.add_argument("--max-spend-rs", type=float, help="hard cap for this invocation (required unless --mock)")
     p.add_argument("--mock", action="store_true", help="offline fake backend, writes to runs_mock/")
     p.add_argument("--resume", type=Path, help="finish an interrupted run folder (same code, data, settings)")
+    p.add_argument("--runs-root", type=Path, help="mock only: write runs and the call cache here (tests)")
     args = p.parse_args()
     load_dotenv(ROOT / ".env", override=False)
 
@@ -123,11 +124,13 @@ def main() -> int:
             p.error("rag/full need data/guidelines.jsonl (not built; see DEVIATIONS.md D4)")
         retriever = BM25(read_jsonl(args.docs))
 
-    runs_root = ROOT / ("runs_mock" if args.mock else "runs")
+    if args.runs_root and not args.mock:
+        p.error("--runs-root is only for --mock runs")
+    runs_root = args.runs_root or ROOT / ("runs_mock" if args.mock else "runs")
     specs = mock_specs() if args.mock else model_specs()
     missing = sorted({k for m in modes for k in NEEDS[m]} - set(specs))
     if missing:
-        print(f"REFUSED: models not configured: {missing} (check KRUTRIM_BASE_URL / KRUTRIM_MODEL_ID)")
+        print(f"REFUSED: models not configured: {missing}")
         return 2
     prices_cfg = json.loads((ROOT / "config" / "prices.json").read_text())
     prices = ({k: {"input": 1.0, "output": 1.0} for k in specs} if args.mock else prices_cfg["models"])
@@ -195,7 +198,8 @@ def main() -> int:
             print(f"STOPPED ({type(e).__name__}): {e}")
             status = 2
         s = summarize(mode, rows)
-        s.update(run_folder=str(out.relative_to(ROOT)), complete=len(rows) == len(qs),
+        s.update(run_folder=str(out.relative_to(ROOT)) if out.is_relative_to(ROOT) else str(out),
+                 complete=len(rows) == len(qs),
                  spent_rs_this_invocation=round(caller.spent_now, 4),
                  spent_rs_all_time=round(caller.spent_before + caller.spent_now, 4))
         (out / "summary.json").write_text(json.dumps(s, indent=2) + "\n")

@@ -50,6 +50,9 @@ def model_specs() -> dict[str, ModelSpec]:
                              {"reasoning_effort": "low"}),
         "sarvam105": ModelSpec("sarvam105", "sarvam-105b", SARVAM_BASE_URL, "SARVAM_API_KEY",
                                {"reasoning_effort": "medium"}),
+        # Non-reasoning chat variant (ping 2026-12-08: 0 reasoning tokens with effort=low).
+        "s105conv": ModelSpec("s105conv", "sarvam-105b-conversations", SARVAM_BASE_URL, "SARVAM_API_KEY",
+                              {"reasoning_effort": "low"}),
     }
     ku, km = os.getenv("KRUTRIM_BASE_URL"), os.getenv("KRUTRIM_MODEL_ID")
     if ku and km:

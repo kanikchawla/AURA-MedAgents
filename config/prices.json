@@ -15,11 +15,11 @@
       "source": "Not yet confirmed on the user's dashboard. Conservative (highest) published Sarvam-105B rate found 2026-12-08: Rs 15 / 60 per 1M input / output (Token Factory introductory rate Rs 10 / 25). Rs figures can be recomputed from logged tokens once confirmed.",
       "checked": "2026-12-08"
     },
-    "krutrim": {
-      "input": null,
-      "output": null,
-      "source": null,
-      "checked": null
+    "s105conv": {
+      "input": 15,
+      "output": 60,
+      "source": "Assumed equal to Sarvam-105B (not separately listed); Not yet confirmed on the user's dashboard. Conservative (highest) published Sarvam-105B rate found 2026-12-08: Rs 15 / 60 per 1M input / output (Token Factory introductory rate Rs 10 / 25). Rs figures can be recomputed from logged tokens once confirmed.",
+      "checked": "2026-12-08"
     }
   }
 }

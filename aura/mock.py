@@ -38,7 +38,7 @@ class MockBackend:
         letters = "ABCD"
         catfish = "Catfish" in prompt
         if "[SPLIT]" in prompt and not catfish:
-            ans = {"s105low": "A", "krutrim": "B", "sarvam105": "C"}[spec.key]
+            ans = {"s105low": "A", "s105conv": "B", "sarvam105": "C"}[spec.key]
         elif gold and (catfish or h % 10 < 6):
             ans = gold.group(1)
         else:
@@ -54,7 +54,7 @@ class MockBackend:
             body = f"Sure! Here is my answer:\n```json\n{body}\n```\nHope this helps."
         elif "[LONE]" in prompt:
             body = f"({ans})"
-        elif "[GARBAGE]" in prompt and spec.key == "krutrim":
+        elif "[GARBAGE]" in prompt and spec.key == "s105conv":
             body = "I cannot determine this."
         p = len(prompt) // 4
         return {"content": body, "finish_reason": finish, "prompt_tokens": p,

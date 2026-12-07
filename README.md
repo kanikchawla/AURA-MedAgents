@@ -2,13 +2,15 @@
 
 Multi-agent clinical decision-making with Indian LLMs (B.Tech final-year project).
 
-Sarvam-30B answers first. When its confidence is low, the question escalates to Krutrim-2-12B and
-Sarvam-105B, which can optionally use BM25 retrieval. If the agents disagree, Sarvam-105B runs a
+Sarvam-only (D19). Sarvam-105B at low reasoning effort answers first. When its confidence is
+low, two more agents answer independently: Agent A (Sarvam-105B, medium effort, differential
+diagnosis role) and Agent B (`sarvam-105b-conversations`, a non-reasoning variant, guideline
+reviewer role, with BM25 passages in RAG mode). If the three disagree, Sarvam-105B runs a
 Selective Catfish step: it critiques the alternatives and picks the final answer. Every design
 decision is logged in [DEVIATIONS.md](DEVIATIONS.md).
 
-> Status: offline phases done (data, pipeline, mock tests). No paid run yet. Translation
-> (IndicTrans2), the dev pilot, test runs and evaluation are still to come.
+> Status: data, pipeline and mock tests done; dev pilot part 1 run (2 baselines). Translation
+> (IndicTrans2), the rest of the dev pilot, test runs and evaluation are still to come.
 
 ## Setup
 
@@ -18,8 +20,8 @@ python3.12 -m venv .venv
 cp .env.example .env   # fill in your keys; .env is git-ignored and never printed
 ```
 
-Keys are read only from `SARVAM_API_KEY`, `KRUTRIM_API_KEY`, `KRUTRIM_BASE_URL` and
-`KRUTRIM_MODEL_ID`. A pre-commit hook (`scripts/check_secrets.py`) blocks commits that contain
+Keys are read only from environment variables (`SARVAM_API_KEY`, and `HF_TOKEN` for
+IndicTrans2). A pre-commit hook (`scripts/check_secrets.py`) blocks commits that contain
 `.env` or a key.
 
 ## Layout
@@ -28,7 +30,7 @@ Keys are read only from `SARVAM_API_KEY`, `KRUTRIM_API_KEY`, `KRUTRIM_BASE_URL` 
 |---|---|
 | `aura/parse.py` | Reply parser: strict JSON, then a `{...}` span, then regex fallbacks |
 | `aura/clients.py` | Environment-only keys, retry with backoff, call cache, spend ledger, budget guard |
-| `aura/pipeline.py` | Prompts, BM25, modes `sarvam30 krutrim sarvam105 adaptive full_norag rag full` |
+| `aura/pipeline.py` | Prompts, BM25, modes `s105low sarvam105 s105conv adaptive full_norag rag full` |
 | `aura/report.py` | Per-run summary computed from `results.jsonl` |
 | `aura/mock.py` | Offline fake backend for tests |
 | `config/prices.json` | Rs per 1M tokens (must be filled before any paid run) |

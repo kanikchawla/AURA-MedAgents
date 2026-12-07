@@ -15,10 +15,10 @@ sys.path.insert(0, str(ROOT))
 from aura.clients import BudgetExceeded, Caller, FatalAPIError, ModelSpec  # noqa: E402
 from aura.mock import MockBackend  # noqa: E402
 from aura.parse import parse_reply  # noqa: E402
-from aura.pipeline import BM25, Pipeline  # noqa: E402
+from aura.pipeline import BM25, ROLE_A, ROLE_B, Pipeline  # noqa: E402
 from aura.report import summarize  # noqa: E402
 
-SPECS = {k: ModelSpec(k, f"{k}-mock", "mock://local", "NONE") for k in ("s105low", "krutrim", "sarvam105")}
+SPECS = {k: ModelSpec(k, f"{k}-mock", "mock://local", "NONE") for k in ("s105low", "sarvam105", "s105conv")}
 PRICES = {k: {"input": 1.0, "output": 1.0} for k in SPECS}
 
 
@@ -75,7 +75,7 @@ class CallerTests(unittest.TestCase):
         self.assertTrue(self.sleeps[1] > self.sleeps[0] * 0.9)
 
     def test_retry_5xx(self):
-        rec, _ = self.caller().call("krutrim", "x [R500x1]")
+        rec, _ = self.caller().call("s105conv", "x [R500x1]")
         self.assertEqual((rec["ok"], rec["attempts"]), (True, 2))
 
     def test_401_is_fatal_and_not_retried(self):
@@ -141,11 +141,13 @@ class PipelineTests(unittest.TestCase):
 
     def test_low_confidence_escalates_and_reuses_baseline_calls(self):
         p = Pipeline(self.caller, 0.8)
-        for m in ("s105low", "krutrim", "sarvam105"):
+        for m in ("s105low", "sarvam105", "s105conv"):
             p.run(q("[LOWCONF]"), m)
         r = p.run(q("[LOWCONF]"), "adaptive")
         self.assertEqual((r["escalated"], r["escalation_reason"], len(r["calls"])), (True, "low_confidence", 3))
-        self.assertTrue(all(c["cache_hit"] for c in r["calls"]))
+        # D19: stage 1 reuses its baseline call; Agent A/B use role prompts, so they are new calls
+        self.assertEqual([c["cache_hit"] for c in r["calls"]], [True, False, False])
+        self.assertEqual([c["role"] for c in r["calls"]][1:], [ROLE_A, ROLE_B])
         self.assertFalse(r["catfish"])
 
     def test_split_triggers_catfish(self):
@@ -174,6 +176,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual([d["id"] for d in bm.top("Which drug induces P-glycoprotein?")][:1], ["g1"])
         r = Pipeline(self.caller, 1.01, bm).run(q("rifampicin"), "full")
         self.assertIn("g1", r["retrieved_ids"])
+        self.assertEqual([c["model"] for c in r["calls"]][:3], ["s105low", "sarvam105", "s105conv"])
 
 
 class EndToEndMock(unittest.TestCase):
@@ -182,15 +185,19 @@ class EndToEndMock(unittest.TestCase):
     def test_cli(self):
         env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
         py = sys.executable
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
         r = subprocess.run([py, "scripts/run.py", "--mock", "--dataset", "medqa_dev", "--modes", "all_norag",
-                            "--threshold", "1.01", "--limit", "8"], cwd=ROOT, capture_output=True, text=True, env=env)
+                            "--threshold", "1.01", "--limit", "8", "--runs-root", tmp.name],
+                           cwd=ROOT, capture_output=True, text=True, env=env)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         summaries = [json.loads(x) for x in r.stdout.splitlines() if x.startswith("{")]
-        self.assertEqual([s["mode"] for s in summaries], ["s105low", "krutrim", "sarvam105", "adaptive", "full_norag"])
+        self.assertEqual([s["mode"] for s in summaries], ["s105low", "sarvam105", "s105conv", "adaptive", "full_norag"])
         full = summaries[-1]
         self.assertEqual((full["questions"], full["escalations"]), (8, 8))
-        self.assertEqual(summaries[3]["real_calls_this_run"], 0)  # adaptive reuses baseline calls
-        folder = ROOT / full["run_folder"]
+        self.assertEqual(summaries[3]["real_calls_this_run"], 2 * 8)  # only Agent A + B calls are new (D19)
+        self.assertEqual(full["real_calls_this_run"], full["catfish_runs"])  # full_norag adds only Catfish
+        folder = Path(full["run_folder"])
         r = subprocess.run([py, "scripts/sweep_threshold.py", str(folder)], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue((folder / "threshold_sweep.json").exists())
