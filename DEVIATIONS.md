@@ -170,6 +170,16 @@ Also added: `scripts/run.py --runs-root` (mock runs only), so the end-to-end tes
 temporary cache; `scripts/ping.py <model ...>` to check named models.
 *Decided by: user (architecture, 2026-12-08); role wording and tie order by Claude, may be tuned on dev only.*
 
+### D20 (2026-12-08): Confidence threshold 0.92 (chosen on dev)
+Rule: escalate when stage-1 confidence < 0.92. Evidence (dev only,
+`runs/20261207T203828Z_medqa_dev_full_norag_t1.01/threshold_sweep.json`): dev accuracy was 26/30
+for `adaptive` and `full_norag` at every threshold, so the choice was made on cost and design
+intent. At 0.92, 5/30 dev questions (16.7%) escalate, including 3 of the 4 questions stage 1 got
+wrong; confidence is concentrated (20/30 at exactly 0.95), but lower values were more common
+among wrong answers (3/4 wrong at <= 0.90 vs 2/26 correct). Escalation did not fix any dev error:
+the errors were shared by all agents. Stored in `config/run_settings.json`; test runs read it from
+there and the code will be frozen before any test run. *Decided by: user (2026-12-08).*
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only
@@ -201,3 +211,4 @@ temporary cache; `scripts/ping.py <model ...>` to check named models.
   model must be substituted; **waiting for the user's choice** (no design change made).
 - **O2 update (2026-12-08):** Krutrim not checked: no `KRUTRIM_*` variables in `.env`.
 - **O2 closed (2026-12-08):** Krutrim is not used (D19).
+- **O6 closed (2026-12-08):** threshold 0.92 (D20).

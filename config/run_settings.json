@@ -1,4 +1,5 @@
 {
-  "threshold": null,
-  "threshold_note": "Chosen on the dev split only (scripts/sweep_threshold.py); test runs read it from here and refuse to start while it is null or the code is not frozen."
+  "threshold": 0.92,
+  "threshold_note": "Chosen on the dev split only (scripts/sweep_threshold.py); test runs read it from here and refuse to start while it is null or the code is not frozen.",
+  "threshold_source": "runs/20261207T203828Z_medqa_dev_full_norag_t1.01/threshold_sweep.json (dev only); chosen by the user 2026-12-08"
 }
