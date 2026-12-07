@@ -180,6 +180,25 @@ among wrong answers (3/4 wrong at <= 0.90 vs 2/26 correct). Escalation did not f
 the errors were shared by all agents. Stored in `config/run_settings.json`; test runs read it from
 there and the code will be frozen before any test run. *Decided by: user (2026-12-08).*
 
+### D21 (2026-12-08): Hindi data built with IndicTrans2 dist-200M (local)
+`scripts/translate.py` translated the 150 test + 30 dev MedMCQA questions (question and all four
+options) EN -> HI with `ai4bharat/indictrans2-en-indic-dist-200M` (rev 2cfd0a20) and HI -> EN with
+`ai4bharat/indictrans2-indic-en-dist-200M` (rev d66a2122), on CPU, beam 5, no sampling. The
+system's Hindi input is the HI -> EN text (`data/medmcqa_<split>_hi2en.jsonl`); the Hindi text is
+kept in `data/medmcqa_<split>_hi.jsonl`. Round-trip chrF++ (sacrebleu, word_order=2, corpus level,
+round-trip English vs original English): **test 68.65** (questions
+68.49, options 68.66); **dev
+64.67** (questions 68.45, options
+61.13). Hashes and settings: `data/translation_metadata.json`.
+Notes: 1B models did not fit on the free disk (O3), so the distilled 200M models were used;
+`transformers` is pinned to 4.57.6 because IndicTransToolkit 1.1.1 and the model code break on 5.x;
+generation uses `use_cache=False` because the pinned model code cannot use the newer KV-cache
+objects (same outputs, slower). Data checks: 0 empty Hindi segments; 11 test Hindi segments have no
+Devanagari, all purely numeric options (e.g. "7.2gm", "100%"); 1 back-translated option stayed in
+Hindi ("भाषा", "language"), left unedited; no question ended with duplicate options.
+Observed translation noise includes drug names (e.g. Cefaclor -> "Sefeclore").
+*Decided by: user (install approved 2026-12-08); settings by Claude.*
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only

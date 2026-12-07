@@ -1,0 +1,56 @@
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Fetching 13 files: 100%|██████████| 13/13 [00:00<00:00, 2808.44it/s]
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 3277.87it/s]
+test {"all": 68.65, "questions": 68.49, "options": 68.66} 2393s
+dev {"all": 64.67, "questions": 68.45, "options": 61.13} 348s
+{
+  "test": {
+    "source": {
+      "file": "medmcqa_test_en.jsonl",
+      "sha256": "a043129a83ea39fb51fff8f479b6d97aaac80231648cc27695f41a81d2c4e509"
+    },
+    "questions": 150,
+    "segments": 750,
+    "seconds": 2393.3,
+    "chrfpp_roundtrip": {
+      "all": 68.65,
+      "questions": 68.49,
+      "options": 68.66
+    },
+    "empty_hindi_segments": 0,
+    "outputs": {
+      "medmcqa_test_hi.jsonl": {
+        "rows": 150,
+        "sha256": "77d2b162827c0fca0c208591416d4008d916b7c14ba888d9251dee41ec3ba623"
+      },
+      "medmcqa_test_hi2en.jsonl": {
+        "rows": 150,
+        "sha256": "0499d2dcf309c2cc564e00124e6bf0255b9a54518f8a5c440d1af43cf20c049b"
+      }
+    }
+  },
+  "dev": {
+    "source": {
+      "file": "medmcqa_dev_en.jsonl",
+      "sha256": "d0b984e345faf23f87e421be9b60abc5e00755c145fe3f0b40abad2b2496de50"
+    },
+    "questions": 30,
+    "segments": 150,
+    "seconds": 348.4,
+    "chrfpp_roundtrip": {
+      "all": 64.67,
+      "questions": 68.45,
+      "options": 61.13
+    },
+    "empty_hindi_segments": 0,
+    "outputs": {
+      "medmcqa_dev_hi.jsonl": {
+        "rows": 30,
+        "sha256": "94bbc8bb9990b8d8d0272521977193a1ce7a0588fa1312e8c0eea824093b1ab8"
+      },
+      "medmcqa_dev_hi2en.jsonl": {
+        "rows": 30,
+        "sha256": "3b815c4fc3e5f06b50867cfd8d9e09bd2912d0a6947ec9f32ef1b7a704035240"
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "created_utc": "2026-12-07T20:56:29+00:00",
+  "models": {
+    "en-hi": {
+      "repo": "ai4bharat/indictrans2-en-indic-dist-200M",
+      "revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
+      "src": "eng_Latn",
+      "tgt": "hin_Deva"
+    },
+    "hi-en": {
+      "repo": "ai4bharat/indictrans2-indic-en-dist-200M",
+      "revision": "d66a2122ad6d28184f3dc3797b652bd80ae3f65f",
+      "src": "hin_Deva",
+      "tgt": "eng_Latn"
+    }
+  },
+  "settings": {
+    "num_beams": 5,
+    "max_length": 256,
+    "batch": 8,
+    "device": "cpu",
+    "do_sample": false
+  },
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "4.57.6",
+    "sacrebleu": "2.6.0"
+  },
+  "translator_sha256": "4218b9da1e582112a09cc2d6e89ae8fb946801f4f3c72f2df299778b00cc759a",
+  "limit": null,
+  "splits": {
+    "test": {
+      "source": {
+        "file": "medmcqa_test_en.jsonl",
+        "sha256": "a043129a83ea39fb51fff8f479b6d97aaac80231648cc27695f41a81d2c4e509"
+      },
+      "questions": 150,
+      "segments": 750,
+      "seconds": 2393.3,
+      "chrfpp_roundtrip": {
+        "all": 68.65,
+        "questions": 68.49,
+        "options": 68.66
+      },
+      "empty_hindi_segments": 0,
+      "outputs": {
+        "medmcqa_test_hi.jsonl": {
+          "rows": 150,
+          "sha256": "77d2b162827c0fca0c208591416d4008d916b7c14ba888d9251dee41ec3ba623"
+        },
+        "medmcqa_test_hi2en.jsonl": {
+          "rows": 150,
+          "sha256": "0499d2dcf309c2cc564e00124e6bf0255b9a54518f8a5c440d1af43cf20c049b"
+        }
+      }
+    },
+    "dev": {
+      "source": {
+        "file": "medmcqa_dev_en.jsonl",
+        "sha256": "d0b984e345faf23f87e421be9b60abc5e00755c145fe3f0b40abad2b2496de50"
+      },
+      "questions": 30,
+      "segments": 150,
+      "seconds": 348.4,
+      "chrfpp_roundtrip": {
+        "all": 64.67,
+        "questions": 68.45,
+        "options": 61.13
+      },
+      "empty_hindi_segments": 0,
+      "outputs": {
+        "medmcqa_dev_hi.jsonl": {
+          "rows": 30,
+          "sha256": "94bbc8bb9990b8d8d0272521977193a1ce7a0588fa1312e8c0eea824093b1ab8"
+        },
+        "medmcqa_dev_hi2en.jsonl": {
+          "rows": 30,
+          "sha256": "3b815c4fc3e5f06b50867cfd8d9e09bd2912d0a6947ec9f32ef1b7a704035240"
+        }
+      }
+    }
+  },
+  "total_seconds": 2746.0
+}
