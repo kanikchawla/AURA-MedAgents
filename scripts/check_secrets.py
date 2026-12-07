@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMES = ("SARVAM_API_KEY", "KRUTRIM_API_KEY")
+NAMES = ("SARVAM_API_KEY", "KRUTRIM_API_KEY", "HF_TOKEN")
 
 
 def key_values() -> list[str]:

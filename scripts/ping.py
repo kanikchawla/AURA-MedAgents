@@ -25,7 +25,7 @@ PROMPT = 'Answer this multiple-choice question. 2 + 2 = ? Options: A) 3  B) 4  C
 
 
 def secrets() -> list[str]:
-    return [v for v in (os.getenv("SARVAM_API_KEY"), os.getenv("KRUTRIM_API_KEY")) if v]
+    return [v for v in (os.getenv("SARVAM_API_KEY"), os.getenv("KRUTRIM_API_KEY"), os.getenv("HF_TOKEN")) if v]
 
 
 def redact(text: str) -> str:

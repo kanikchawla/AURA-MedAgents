@@ -55,7 +55,7 @@ def model_specs() -> dict[str, ModelSpec]:
 
 
 def _secrets() -> list[str]:
-    return [v for v in (os.getenv("SARVAM_API_KEY"), os.getenv("KRUTRIM_API_KEY")) if v and len(v) >= 6]
+    return [v for v in (os.getenv("SARVAM_API_KEY"), os.getenv("KRUTRIM_API_KEY"), os.getenv("HF_TOKEN")) if v and len(v) >= 6]
 
 
 def redact(text: str) -> str:
