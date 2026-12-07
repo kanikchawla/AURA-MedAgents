@@ -1,0 +1,81 @@
+{
+  "created_utc": "2026-12-07T18:51:52+00:00",
+  "seed": 2026,
+  "sampling": "random.Random(SEED + k).shuffle(pool), take first n with unseen normalised question text; k=0 MedQA test, 1 MedQA dev, 2 MedMCQA test, 3 MedMCQA dev; MedQA dev excludes all MedQA test-split texts; MedMCQA dev excludes MedMCQA test",
+  "sources": {
+    "medqa_test": {
+      "repo": "GBaker/MedQA-USMLE-4-options",
+      "revision": "0fb93dd23a7339b6dcd27e241cb9b5eca62d4d18",
+      "file": "phrases_no_exclude_test.jsonl",
+      "sha256": "c3b905ccfa66152dc25afbcb2c10e86c0bdb208824f0658fcdb2c040f60a2beb"
+    },
+    "medqa_train": {
+      "repo": "GBaker/MedQA-USMLE-4-options",
+      "revision": "0fb93dd23a7339b6dcd27e241cb9b5eca62d4d18",
+      "file": "phrases_no_exclude_train.jsonl",
+      "sha256": "3a65baf760f17c395058d6699315a7ce8aa767c50cb193fea87ceb94dd790324"
+    },
+    "medmcqa_validation": {
+      "repo": "openlifescienceai/medmcqa",
+      "revision": "91c6572c454088bf71b679ad90aa8dffcd0d5868",
+      "file": "data/validation-00000-of-00001.parquet",
+      "sha256": "b768a1ea34afc9f80d3106d9b21f80fa8a00ec450a1f6cd641af72ca9e591021"
+    }
+  },
+  "licences": {
+    "GBaker/MedQA-USMLE-4-options": "cc-by-4.0",
+    "openlifescienceai/medmcqa": "apache-2.0"
+  },
+  "filters": {
+    "medmcqa": "choice_type == 'single'; non-empty, pairwise-distinct options; `exp` field dropped"
+  },
+  "pool_sizes": {
+    "medqa_test": 1273,
+    "medqa_train": 10178,
+    "medmcqa_validation_total": 4183,
+    "medmcqa_validation_single_valid": 2795
+  },
+  "outputs": {
+    "medqa_test.jsonl": {
+      "rows": 150,
+      "sha256": "9f5d6ca042af16c8195e4dbeaab197030dec97eb4b47f529c458f523073478c9",
+      "answer_counts": {
+        "A": 44,
+        "B": 30,
+        "C": 43,
+        "D": 33
+      }
+    },
+    "medqa_dev.jsonl": {
+      "rows": 30,
+      "sha256": "6b643fef1f381f9bcfb4d54d5c11257d0a538df8e90fb94e35c0d464f31eb76f",
+      "answer_counts": {
+        "A": 3,
+        "B": 9,
+        "C": 8,
+        "D": 10
+      }
+    },
+    "medmcqa_test_en.jsonl": {
+      "rows": 150,
+      "sha256": "a043129a83ea39fb51fff8f479b6d97aaac80231648cc27695f41a81d2c4e509",
+      "answer_counts": {
+        "A": 49,
+        "B": 43,
+        "C": 33,
+        "D": 25
+      }
+    },
+    "medmcqa_dev_en.jsonl": {
+      "rows": 30,
+      "sha256": "d0b984e345faf23f87e421be9b60abc5e00755c145fe3f0b40abad2b2496de50",
+      "answer_counts": {
+        "A": 11,
+        "B": 10,
+        "C": 3,
+        "D": 6
+      }
+    }
+  },
+  "builder_sha256": "96906c78669ee70c207d1a2994429099f293c7e7fa695e213d0dae5a0d234c6d"
+}

@@ -1,0 +1,10 @@
+{
+  "currency": "INR",
+  "unit": "rupees per 1,000,000 tokens",
+  "note": "Fill from the providers' official pricing pages before any paid run; record the URL and date checked. Paid runs refuse to start while any price they need is null. Reasoning tokens are assumed to be billed inside completion_tokens.",
+  "models": {
+    "sarvam30":  {"input": null, "output": null, "source": null, "checked": null},
+    "sarvam105": {"input": null, "output": null, "source": null, "checked": null},
+    "krutrim":   {"input": null, "output": null, "source": null, "checked": null}
+  }
+}

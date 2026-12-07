@@ -1,0 +1,4 @@
+{
+  "threshold": null,
+  "threshold_note": "Chosen on the dev split only (scripts/sweep_threshold.py); test runs read it from here and refuse to start while it is null or the code is not frozen."
+}

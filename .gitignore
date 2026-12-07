@@ -1,0 +1,28 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.key
+*secret*
+*credential*
+
+# Environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.cache/
+hf_cache/
+models/
+
+# OS
+.DS_Store
+
+# Raw downloads (re-fetched by scripts/build_data.py at pinned revisions)
+data/raw/
+
+# Offline mock runs (real runs/ are committed as evidence)
+runs_mock/
+# Reproducible downloads and superseded data
+data/raw/
+data/superseded_*/

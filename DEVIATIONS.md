@@ -1,0 +1,148 @@
+# DEVIATIONS.md: design decisions and deviations
+
+Every design decision, every deviation from the original architecture or the draft
+`aura_simplified.py`, and every decision you made is logged here, newest last. Each entry has a
+date, what changed, why, and who decided it.
+
+## Frozen code hash
+_Not frozen yet. `scripts/freeze.py` will record the SHA-256 and git commit here before any test run._
+
+## Decisions
+
+### D1 (2026-12-07): Fresh project, no reuse of earlier work
+New folder `AURA-MedAgents/`. The only input is the draft `aura_simplified.py` pasted by the user.
+No code, results or architecture are taken from other folders. *Decided by: user.*
+
+### D2 (2026-12-07): Catfish trigger = disagreement OR a failed agent
+After escalation, Catfish runs when the agents' answers differ, or when an agent returned no
+valid answer (agreement cannot be established). It does NOT run when all agents agree but
+confidence is low. This differs from the draft, which also triggered Catfish when the final
+confidence was below the threshold. *Decided by: user (2026-12-07).*
+
+### D3 (2026-12-07): Call reuse across modes
+Independent assessments (single-model baselines and escalation agents) use one shared prompt
+and fixed sampling parameters. Calls are cached by (model, prompt, parameters) and reused across
+modes, so `adaptive` / `full_norag` reuse the baseline runs' calls. Only Catfish calls (and the
+Sarvam-30B initial call when it is not yet cached) cost extra. The draft used different role text
+for the baseline ("Independent clinical assessment") and escalation ("Independent differential
+diagnosis") prompts. Consequence: within one dataset the multi-agent modes and the baselines are
+not independent samples. That is intended: McNemar comparisons are paired on the same agent
+outputs. *Decided by: user (2026-12-07).*
+
+### D4 (2026-12-07): RAG deferred
+`rag` and `full` modes are built but not run. Whether to build a licensed, leakage-checked corpus
+is decided after the dev pilot. `full_norag` (escalation + Catfish, no retrieval) is the main
+multi-agent mode. *Decided by: user (2026-12-07).*
+
+### D5 (2026-12-07): Extras approved
+(a) One tiny ping call per provider in Phase 0. (b) An extra `sarvam105` test run on the
+original English text of the 150 MedMCQA test questions, to separate translation loss from
+dataset difficulty (can still be dropped at the cost review). (c) Keep only MedMCQA questions
+with `choice_type == "single"`, provided the dataset card confirms what the field means.
+*Decided by: user (2026-12-07).*
+
+### D6 (2026-12-07): Single token budget of 8192
+The draft retried a failed call with a larger budget (2048 then 8192; 8192 then 16384 for
+Sarvam-105B). Following the spec, each call makes one attempt with `max_tokens=8192`, and Sarvam
+calls send `reasoning_effort="low"`. Length cut-offs and empty replies are logged, not retried
+with a bigger budget. *Decided by: spec.*
+
+### D7 (2026-12-07): Keys read from environment, with optional git-ignored `.env`
+Keys are read from the environment variables `SARVAM_API_KEY`, `KRUTRIM_API_KEY`,
+`KRUTRIM_BASE_URL` and `KRUTRIM_MODEL_ID`. For convenience, a git-ignored `.env` file is loaded
+into the environment at start-up (python-dotenv). Keys are never printed, logged or committed. A
+local pre-commit hook blocks commits that contain `.env` or any current key value. The draft's
+hard-coded key variables are removed. *Decided by: spec; `.env` loader is an implementation detail.*
+
+### D8 (2026-12-08): Datasets built by `scripts/build_data.py`; earlier unscripted copy superseded
+Data files from an earlier, discarded turn existed in `data/` without the script that made them,
+so they could not be reproduced. `scripts/build_data.py` now downloads pinned HF revisions into
+`data/raw/` (SHA-256 checked, same raw hashes as before) and samples with seed 2026:
+`random.Random(2026 + k).shuffle(pool)`, then takes the first n questions with unseen normalised
+text (k = 0 MedQA test, 1 MedQA dev, 2 MedMCQA test, 3 MedMCQA dev). MedQA dev excludes every
+text in the MedQA test split; MedMCQA dev excludes MedMCQA test. MedMCQA keeps `choice_type ==
+"single"` with four non-empty distinct options (2,795 of 4,183) and drops `exp`. Two builds gave
+identical hashes. The old copy was moved (not deleted) to
+`data/superseded_unscripted_build_20261207/` (git-ignored); it was never used in any run.
+*Decided by: Claude, within the approved plan (Phase 1).*
+
+### D9 (2026-12-08): Parser
+Order: strict JSON, then first-`{`-to-last-`}`, then a regex for `answer: X` / `answer is X`,
+then a reply that is only a lone letter (`B`, `(B)`, `B.`). Free text that merely contains
+letters is NOT guessed (counted as unparsed). Answers like `Option D) ...` or `(A)` are accepted.
+A confidence in (1, 100] or with `%` is read as a percentage and flagged `confidence_rescaled`.
+The method used is logged on every call; summaries report the unparsed count.
+*Decided by: spec + Claude; may be tuned on dev only.*
+
+### D10 (2026-12-08): Escalation triggers
+Escalate when Sarvam-30B's confidence < threshold (as drafted), when its reply is unusable (as
+drafted), and also when it gives an answer but no readable confidence (new; logged as
+`confidence_missing`). `adaptive` = escalation + majority vote, no Catfish (as drafted); ties
+resolved by fixed priority sarvam105 > sarvam30 > krutrim (as drafted). The Catfish prompt lists
+prior agents with their model names (as drafted). Temperature 0.1 (as drafted).
+*Decided by: draft; `confidence_missing` by Claude.*
+
+### D11 (2026-12-08): Retries
+Up to 6 attempts on 429, 5xx, connection errors and timeouts: wait 2 s x 2^attempt (cap 60 s,
++-25 % jitter), or the server's `Retry-After` when given. 401/403/404 stop the run immediately and
+are never retried. Other 4xx (e.g. 400) are logged as failed calls, not retried.
+*Decided by: spec + Claude for the constants.*
+
+### D12 (2026-12-08): Call cache, spend ledger and budget guards
+Every real API call is appended once to `runs/calls.jsonl` (append-only, committed with the runs as
+evidence; it holds no keys). It is the D3 cache (successful replies, including empty/length-cut ones, are reused;
+transport failures are not cached and are retried on resume) and the spend ledger. Cost in Rs is
+computed from logged tokens x `config/prices.json`. Paid runs refuse to start while a needed price
+is null, need `--max-spend-rs` for the invocation, and refuse any call whose worst-case cost
+(8,192 output tokens) could push total all-time spend over Rs 1,000. Summaries report
+`cost_rs_new_this_run` (money actually spent) and `cost_rs_standalone` (what the mode costs on its
+own, counting reused calls). *Decided by: Claude, within the approved plan.*
+
+### D13 (2026-12-08): Early-failure guard replaces the draft's "stop pilot on first failure"
+A run stops (exit 2, resumable) if a model's first 5 fresh replies are all unusable, so a wrong
+setting cannot burn money across 150 questions. Single failures are logged and reported instead.
+*Decided by: Claude.*
+
+### D14 (2026-12-08): Threshold tuning procedure (dev only)
+Run `full_norag` on dev with `--threshold 1.01` (every question escalates). Because escalation
+calls do not depend on the threshold, `scripts/sweep_threshold.py` computes accuracy, escalation
+and Catfish rates for every threshold exactly, with no extra calls, and prints Sarvam-30B's
+confidence histogram. The chosen value goes into `config/run_settings.json` before freezing.
+**The rule for picking the threshold still needs the user's decision.**
+*Decided by: Claude (procedure); choice rule pending.*
+
+### D15 (2026-12-08): Freeze enforcement
+`scripts/freeze.py` hashes the pipeline files, prices and run settings (`aura/freeze.py`
+`FROZEN_FILES`), requires them committed and the threshold set, and writes
+`config/code_freeze.json`. `scripts/run.py` refuses `*_test` datasets unless the current hash
+equals the frozen one, and takes the threshold only from `config/run_settings.json`.
+*Decided by: spec (rule 4).*
+
+### D16 (2026-12-08): No extra dependencies for tests and BM25
+Tests use the standard-library `unittest` (not pytest) and BM25 is a small built-in Okapi
+implementation (k1 = 1.5, b = 0.75) instead of `rank-bm25`, so nothing new was installed.
+RAG code is tested on a toy corpus only; no corpus exists (D4). *Decided by: Claude.*
+
+## Open issues (Stop 1, 2026-12-07)
+
+- **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only
+  `sarvam-105b` and `sarvam-105b-conversations` on `/v1/chat/completions`. `sarvam-30b` appears in
+  no pricing table or model list. Pending a ping call with the user's key.
+- **O2: Krutrim-2-12B availability.** No public Krutrim Cloud page lists Krutrim-2 as a priced API
+  model or gives a model ID. Pending a ping call with the user's key/base URL.
+- **O3: Local hardware (checked 2026-12-07).** Apple M1, 8 GB RAM, 7.2 GB free disk.
+  - The IndicTrans2 1B models (`ai4bharat/indictrans2-en-indic-1B`, `indictrans2-indic-en-1B`)
+    are 8.9 GB and 8.2 GB of repository files (about half that if only one weight format is
+    downloaded). Both together do not fit on the free disk.
+  - The distilled 200M models (`*-dist-200M`, 2.2 GB and 1.8 GB of repository files) would fit.
+  - Running Krutrim-2-12B or Sarvam-30B locally is not feasible on this machine.
+- **O4: IndicTrans2 models are gated on HuggingFace (`gated=auto`).** Downloading them needs a
+  HuggingFace account, acceptance of the model terms, and an access token. The user must do that
+  themselves. Licence: MIT.
+- **Datasets (checked 2026-12-07 via the HF API):** `GBaker/MedQA-USMLE-4-options` is not gated,
+  is about 0.02 GB and has tag `license:cc-by-4.0`. `openlifescienceai/medmcqa` is not gated, is
+  about 0.09 GB and has tag `license:apache-2.0`.
+- **O5 (2026-12-08): Prices unknown.** `config/prices.json` has null prices, so every paid run
+  refuses to start. They must be filled from the providers' official pricing pages (URL and date
+  recorded) before the dev pilot.
+- **O6 (2026-12-08): Threshold choice rule** (see D14) needs the user's decision before freezing.
