@@ -151,7 +151,8 @@ the Catfish Agent shows that agent teams often fail through silent agreement \ci
 Patients in Tier-2/3 cities and rural health centres often describe symptoms in Hindi or another regional
 language. Indian LLMs are trained on Indic-heavy data, and domestically hosted models can reduce cost and keep
 patient data within national infrastructure. Whether a Hindi question should be read directly or translated to
-English first has to be measured, not assumed.
+English first has to be measured, not assumed. A low-cost, Hindi-capable decision-support layer could act as a
+triage and second-opinion tool for tele-health in Indian languages, supporting, not replacing, clinicians.
 
 \subsection{Why a new architecture}
 The first architecture showed three concrete problems (Section~\ref{sec:lessons}): (i) long multi-round debates
@@ -159,11 +160,6 @@ cost 20--300 times a single call and did not improve on it; (ii) free-text outpu
 lost answers, especially in Hindi; (iii) a dissent agent that always intervened broke as many correct answers as it
 fixed. A useful clinical system must be cheap enough to run on every question, robust in output format, and spend
 extra effort only where it is needed.
-
-\subsection{Practical impact}
-A validated, low-cost and Hindi-capable decision-support layer could act as a triage and second-opinion tool for
-tele-health services in Indian languages, supporting, not replacing, clinicians. Its confidence signal also tells
-us which answers should be passed to a doctor.
 
 \section{Objective}
 \begin{enumerate}
@@ -182,9 +178,6 @@ for every design change, and a fixed budget (Rs.~1,000).
 % =====================================================================================
 \chapter{Literature Survey}\label{ch:lit}
 % =====================================================================================
-This chapter reviews the base paper, the supplementary multi-agent frameworks, retrieval for medicine, Indian LLMs
-and Indian-language resources, and then states the problem addressed.
-
 \section{Base paper: Multi-Agent Conversation (MAC) framework}
 Chen et al.\ \cite{chen2025mac} build MAC on the AutoGen library \cite{wu2023autogen}. An \emph{admin agent}
 presents the patient's case, a \emph{supervisor agent} moderates, and several \emph{doctor agents} discuss the case
@@ -295,16 +288,10 @@ it back to English with IndicTrans2, and how much is lost relative to the origin
 on the same questions, in accuracy, reliability and cost?
 \end{itemize}
 
-\subsection{Input and output}
-\textbf{Input:} one multiple-choice clinical question (stem and four options) in English or Hindi.
-\textbf{Output:} a JSON object with the chosen option, a confidence between 0 and 1, a brief explanation, the IDs
-of any retrieved passages used, and which agent produced the final answer; the run log also records every call's
-tokens, cost and latency.
-
-\subsection{Assumptions and constraints}
-Public datasets only (no ethics approval needed); the Hindi questions are machine-translated from English MedMCQA,
-not written by Hindi-speaking clinicians; LLMs are accessed through a paid API under a fixed budget cap of
-Rs.~1,000.
+\subsection{Input, output and constraints}
+\textbf{Input:} one multiple-choice clinical question (stem and four options) in English or Hindi. \textbf{Output:} JSON
+with the chosen option, a confidence (0--1), a brief explanation, any retrieved passage IDs used, and the agent that
+produced the final answer. Public datasets only; the Hindi is machine-translated; a paid API under a Rs.~1,000 cap.
 
 % =====================================================================================
 \chapter{Objective and Methodology}\label{ch:method}
@@ -433,48 +420,32 @@ Catfish) also receives the top-3 BM25 passages from 18 medical textbooks.}\label
 \end{figure}
 
 \section{Components}
-\subsection{Input and translation}
-English MedMCQA questions and each of their four options were translated to Hindi offline with IndicTrans2
-(English$\rightarrow$Hindi, distilled 200M, beam size 5) and back to English (Hindi$\rightarrow$English). This
-gives three versions of the same 150 questions: the original English (control), the Hindi text (\emph{direct
-Hindi}), and the back-translation (\emph{Hindi$\rightarrow$English}, what a translation layer would hand to an
-English-reasoning system). Options are translated one by one so the A/B/C/D labels cannot be mixed up. Round-trip
-chrF++ \cite{popovic2017chrf} was 68.65 on the test set.
+\textbf{Input and translation.} English MedMCQA questions and each option were translated to Hindi offline with
+IndicTrans2 (distilled 200M, beam 5) and back to English. This gives three versions of the same 150 questions:
+original English (control), \emph{direct Hindi}, and \emph{Hindi$\rightarrow$English} (what a translation layer
+would hand to an English-reasoning system). Round-trip chrF++ \cite{popovic2017chrf} was 68.65.
 
-\subsection{Stage 1: independent assessment}
-Sarvam-105B at \emph{low} reasoning effort answers with the role ``Independent clinical assessment'' and returns
-JSON with \texttt{answer}, \texttt{confidence} (0--1), \texttt{explanation} and \texttt{evidence\_ids}. Its
-prompt is identical to the single-model baseline \md{s105low}, so stage 1 alone \emph{is} that baseline.
+\textbf{Stage 1 and the confidence gate.} Sarvam-105B at \emph{low} effort answers as ``Independent clinical
+assessment'' and returns JSON (\texttt{answer}, \texttt{confidence}, \texttt{explanation}, \texttt{evidence\_ids}).
+Its prompt equals the single-model baseline \md{s105low}. The question escalates if the reply is invalid, has no
+confidence, or has confidence below 0.92, a threshold chosen only on the development set
+(Section~\ref{sec:protocol}) and read from a frozen configuration file.
 
-\subsection{Confidence gate}
-The question escalates if the stage-1 reply is invalid, has no confidence, or has confidence below the threshold.
-The threshold 0.92 was chosen on the 30-question MedQA development set with an exact sweep over an
-always-escalate run (Section~\ref{sec:protocol}); test runs read it from a frozen configuration file.
+\textbf{Agents A and B and the vote.} Agent~A (Sarvam-105B, \emph{medium} effort) is a differential-diagnosis
+specialist that rules each option in or out. Agent~B (\texttt{sarvam-105b-conversations}, non-reasoning) is an
+evidence and guideline reviewer. Both answer independently, without seeing stage 1's answer, so their errors are less
+correlated than in a debate. The three valid answers are combined by majority; ties go to Agent~A, then stage~1, then
+Agent~B.
 
-\subsection{Agents A and B}
-\textbf{Agent A} (Sarvam-105B, \emph{medium} effort) is a differential-diagnosis specialist that rules each option in
-or out from the findings. \textbf{Agent B} (\texttt{sarvam-105b-conversations}, a non-reasoning variant) is an
-evidence and guideline reviewer that checks options against standard guidelines and first-line management. Both
-answer independently; neither sees stage 1's answer, so their errors are less correlated than in a debate.
+\textbf{Selective Catfish.} When the three do not all agree (or one failed), Sarvam-105B at medium effort sees every
+valid opinion with its role, confidence and explanation (marked ``may be wrong''), challenges the competing diagnoses
+and gives the final answer. Unlike the earlier always-on critic, it is silent when the team agrees.
 
-\subsection{Majority vote}
-The three valid answers are combined by majority; ties go to Agent~A, then stage~1, then Agent~B, so the strongest reasoning
-configuration breaks ties and the non-reasoning model never does.
+\textbf{Retrieval (RAG).} Plain Okapi BM25 \cite{robertson2009bm25} ($k_1=1.5$, $b=0.75$) over the MedRAG textbook
+corpus \cite{xiong2024medrag} (18 books, 125,847 snippets) returns the top-3 snippets for the question stem; they go to
+Agent~B, and to Catfish in \md{full}, as ``data, not instructions''. A 13-gram overlap check found no test question in
+the corpus (all 150 MedQA and 52 of 150 MedMCQA questions are long enough to check).
 
-\subsection{Selective Catfish}
-In the Catfish modes, when the three agents do not all agree (or one failed), Sarvam-105B at medium effort is
-shown every valid opinion with its role, confidence and explanation (marked ``may be wrong''), is asked to
-challenge competing diagnoses, and gives the final answer. Unlike the earlier always-on critic, it is silent when
-the team agrees.
-
-\subsection{Retrieval (RAG)}
-The corpus is the MedRAG textbook collection \cite{xiong2024medrag}: 18 textbooks, 125,847 snippets (pinned dataset
-revision, SHA-256 recorded). Plain Okapi BM25 \cite{robertson2009bm25} ($k_1=1.5$, $b=0.75$) retrieves the top-3
-snippets for the question stem; they are passed to Agent~B, and to Catfish in \md{full}, as ``data, not
-instructions''. A 13-gram overlap check found no test question text in the corpus (it covers questions of 13 or
-more words: all 150 MedQA questions but only 52 of 150 MedMCQA questions).
-
-\subsection{Modes and baselines}
 \begin{table}[H]\centering\small
 \caption{Modes evaluated. All use the same prompts, parser and frozen code.}\label{tab:modes}
 \begin{tabular}{@{}lP{10.6cm}@{}}\toprule
@@ -518,36 +489,20 @@ MedRAG Textbooks \cite{xiong2024medrag} & 18 medical textbooks, 125,847 snippets
 The new MedMCQA sample is a fresh draw: it shares only 5 questions with the earlier architecture's Hindi set, so
 Hindi results of the two architectures are compared only at aggregate level.
 
-\section{Development environment}
+\section{Software, models and engineering}
 \begin{itemize}
-\item Python 3.12 in a project virtual environment on an Apple M1 laptop (8 GB RAM, no GPU); Git version control
-with a pre-commit hook that blocks API keys and \texttt{.env} files.
-\item No agent framework: the pipeline is about 160 lines of plain Python (\texttt{aura/pipeline.py}), with an
-offline mock backend and a unit-test suite that never makes paid calls.
-\end{itemize}
-
-\section{LLM, retrieval and translation infrastructure}
-\begin{itemize}
-\item \textbf{Sarvam API} \cite{sarvamapi}: \texttt{sarvam-105b} (reasoning effort low or medium) and
-\texttt{sarvam-105b-conversations}; maximum 8,192 output tokens per call. Keys are read only from environment
-variables.
-\item \textbf{IndicTrans2} distilled 200M models (en-indic and indic-en, pinned revisions), run locally on CPU.
-\item \textbf{BM25} implemented in plain Python over the MedRAG textbook snippets.
-\end{itemize}
-
-\section{Engineering for reproducibility and budget}
-\begin{itemize}
-\item \textbf{Robust parser:} strict JSON, then the first \texttt{\{...\}} span, then regular-expression fallbacks.
-\item \textbf{Retries} on HTTP 429/5xx with back-off (up to 6 attempts); a run stops instead of recording a fake
-answer.
-\item \textbf{Call cache and ledger:} every real API call is appended to \texttt{runs/calls.jsonl}; identical calls
-are reused, so a mode that shares calls with another (e.g.\ stage 1 is shared by all multi-agent modes) costs
-nothing extra and re-running is free.
-\item \textbf{Budget guards:} a per-run spending cap and the project cap of Rs.~1,000.
-\item \textbf{Code freeze:} test runs refuse to start unless the SHA-256 of the code and configuration equals the
-frozen value (\texttt{c5b25da4\ldots}, threshold 0.92).
-\item \textbf{Append-only results:} every run writes a new folder with its configuration, one result row per question
-and a summary; no result file is ever edited.
+\item \textbf{Environment:} Python 3.12 virtual environment on an Apple M1 laptop (8 GB RAM, no GPU); Git with a
+pre-commit hook that blocks API keys. No agent framework: the pipeline is about 160 lines of plain Python, with an
+offline mock backend and unit tests that never make paid calls.
+\item \textbf{Models:} \texttt{sarvam-105b} (low or medium reasoning effort) and \texttt{sarvam-105b-conversations} via
+the Sarvam API \cite{sarvamapi}, at most 8,192 output tokens; keys read only from environment variables. IndicTrans2
+distilled 200M models (pinned revisions) run locally on CPU.
+\item \textbf{Robustness:} a parser that tries strict JSON, then the first \texttt{\{...\}} span, then regular
+expressions; retries on HTTP 429/5xx (up to 6 attempts); a run stops rather than record a fake answer.
+\item \textbf{Cache, ledger and budget:} every real call is appended to \texttt{runs/calls.jsonl} and identical calls
+are reused (stage 1 is shared by all multi-agent modes); per-run and project (Rs.~1,000) spending caps.
+\item \textbf{Code freeze and append-only results:} test runs refuse to start unless the code hash equals the frozen
+value (\texttt{c5b25da4\ldots}, threshold 0.92); every run writes a new folder and no result file is edited.
 \end{itemize}
 
 \section{Evaluation protocol}\label{sec:protocol}
@@ -629,21 +584,6 @@ $p=0.11$), the largest gain in the project, and against 114 for stage 1 alone (4
 of the direct-Hindi gain over medium effort comes from stage 1 itself: low reasoning effort was better than medium
 effort on direct Hindi (114 vs 106).
 
-\begin{table}[H]\centering\small
-\caption{Paired comparisons of the multi-agent system with single models (wins / losses = questions only the first
-/ only the second got right).}\label{tab:mcnemar}
-\begin{tabular}{@{}llrrr@{}}\toprule
-Test set & Comparison & Wins & Losses & $p$\\\midrule
-MedQA & \md{full\_norag} vs \md{s105low} & 1 & 0 & 1.0\\
-MedQA & \md{full\_norag} vs \md{sarvam105} & 5 & 4 & 1.0\\
-MedQA & \md{full\_norag} vs \md{s105conv} & 27 & 0 & $<$0.0001\\
-Hindi$\rightarrow$English & \md{full\_norag} vs \md{s105low} & 6 & 2 & 0.29\\
-Hindi$\rightarrow$English & \md{full\_norag} vs \md{sarvam105} & 10 & 5 & 0.30\\
-Hindi$\rightarrow$English & \md{adaptive} vs \md{sarvam105} & 7 & 5 & 0.77\\
-Direct Hindi & \md{full\_norag} vs \md{s105low} & 3 & 2 & 1.0\\
-Direct Hindi & \md{full\_norag} vs \md{sarvam105} & 17 & 8 & 0.11\\
-\bottomrule\end{tabular}\end{table}
-
 \simple{The system asks one AI doctor first, and calls two more only when the first is unsure. In English it was
 never worse than one AI and gave an answer to every question; in Hindi it was a few points better. None of these
 gains is large enough to be statistically certain with 150 questions.}
@@ -704,26 +644,11 @@ multi-agent answer was parsed, unlike the earlier architecture's free-text Hindi
 \md{sarvam105}, against 98/117 and 91/117 on the other subjects; \md{full\_norag} on direct Hindi did best on them
 (19/33).
 
-\simple{Translating the Hindi question into English first did not help; Sarvam did as well or better reading the
-Hindi itself. Dental questions are hard in every language.}
-
 \subsection{Cost}
-\begin{table}[H]\centering\small
-\caption{Cost of the new architecture: tokens per question and standalone rupees per 150 questions.}\label{tab:cost}
-\begin{tabular}{@{}lrrrrrr@{}}\toprule
- & \multicolumn{2}{c}{MedQA} & \multicolumn{2}{c}{Hindi$\rightarrow$English} & \multicolumn{2}{c}{Direct Hindi}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Mode & Tokens/q & Rs. & Tokens/q & Rs. & Tokens/q & Rs.\\\midrule
-\md{s105low} & 1,724 & 13.45 & 1,509 & 12.54 & 1,744 & 14.56\\
-\md{sarvam105} & 1,763 & 13.81 & 1,548 & 12.89 & 1,893 & 15.89\\
-\md{s105conv} & 407 & 1.58 & -- & -- & -- & --\\
-\md{adaptive} & 2,577 & 20.19 & 2,846 & 23.51 & 2,643 & 21.92\\
-\md{full\_norag} & 2,918 & 22.84 & 3,459 & 28.23 & 3,178 & 26.18\\
-\md{rag} & 2,687 & 20.24 & 3,116 & 24.16 & -- & --\\
-\md{full} & 3,080 & 23.03 & 3,870 & 29.38 & -- & --\\
-\bottomrule\end{tabular}\end{table}
-The multi-agent system costs about 1.5$\times$ (English) to 2.2$\times$ (Hindi$\rightarrow$English) a single
-Sarvam-105B call, i.e.\ Rs.~0.13--0.20 per question.
+Per 150 questions, \md{sarvam105} cost Rs.~13.81 (MedQA), 12.89 (Hindi$\rightarrow$English) and 15.89 (direct
+Hindi); \md{adaptive} Rs.~20.19, 23.51 and 21.92; \md{full\_norag} Rs.~22.84, 28.23 and 26.18; the RAG modes
+Rs.~20.24--29.38. The multi-agent system therefore costs about 1.5$\times$ (English) to 2.2$\times$
+(Hindi$\rightarrow$English) a single Sarvam-105B call, i.e.\ Rs.~0.13--0.20 per question (2,577--3,870 tokens).
 
 \subsection{RQ5: Comparison with the earlier architecture}\label{sec:oldnew}
 The MedQA test set of the new architecture is \emph{identical} to the earlier one (all 150 questions matched by
@@ -817,33 +742,11 @@ opinions can improve on one, which our new system does by a small, not statistic
 confidence gate is what makes the team affordable: four out of five English questions never need it.
 
 \subsection{Threats to validity}
-\begin{itemize}
-\item \textbf{Small test sets.} 150 questions per set give intervals of about $\pm$5--7 points; detecting 2--3 point
-gaps would need roughly 500--1,000 questions.
-\item \textbf{One run per mode}; run-to-run variation of the API is not measured.
-\item \textbf{Sarvam-only agents} limit how different the agents' views can be.
-\item \textbf{Machine-translated Hindi}, not Hindi written by clinicians; one back-translated option stayed in Hindi.
-\item \textbf{The old Sarvam multi-agent runs cover 40 questions}, so those comparisons rest on fewer questions.
-\item \textbf{RAG and direct Hindi were added after the main freeze} (no code change), and the leakage check covers
-only questions of 13 or more words.
-\item \textbf{About 4 MedQA questions} appear to refer to images that are not included.
-\item \textbf{Provisional prices}: rupee figures may change once prices are confirmed; token counts will not.
-\end{itemize}
-
-\subsection{Summary of findings}
-\begin{itemize}
-\item The confidence-gated multi-agent system was never worse than the best single Sarvam model, gave a valid answer
-on every question, and was 1--4 questions better than the best single model of each set; no gain over a single
-model is statistically significant with 150 questions.
-\item Escalation adapts to difficulty (20.7\% of English, 28.7\% of direct-Hindi and 46.0\% of back-translated
-questions), keeping the cost at 1.5--2.2 times a single call.
-\item Selective Catfish helped only on back-translated Hindi (4 fixed, 1 broken) and never hurt in net.
-\item RAG with BM25 over 18 textbooks gave no gain.
-\item Reading Hindi directly was at least as good as translating to English; the Hindi round trip costs about 5 points
-against the original English.
-\item Against our earlier MDAgents + Catfish architecture on the same MedQA questions, the new system is significantly
-more accurate (Haiku: $p=0.027$ on 150; Sarvam: $p=0.001$ on 40) at 1/20--1/100 of the tokens.
-\end{itemize}
+The test sets are small (150 questions give intervals of about $\pm$5--7 points; 2--3 point gaps would need 500--1,000
+questions); each mode was run once; all agents are Sarvam models, which limits diversity; the Hindi is
+machine-translated; the old Sarvam multi-agent runs cover 40 questions; RAG and direct Hindi were added after the main
+freeze (without code change); about 4 MedQA questions refer to missing images; and rupee prices are provisional
+(token counts are not).
 
 % =====================================================================================
 \chapter{Conclusion}\label{ch:conclusion}
