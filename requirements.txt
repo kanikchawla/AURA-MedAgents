@@ -11,3 +11,4 @@ safetensors==0.8.0
 sentencepiece==0.2.3
 IndicTransToolkit==1.1.1
 sacrebleu==2.6.0
+matplotlib==3.11.2

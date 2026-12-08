@@ -1,0 +1,725 @@
+{
+  "runs": {
+    "medqa_test:adaptive": "runs/20261207T214327Z_medqa_test_adaptive_t0.92",
+    "medqa_test:full_norag": "runs/20261207T214327Z_medqa_test_full_norag_t0.92",
+    "medqa_test:s105conv": "runs/20261207T214327Z_medqa_test_s105conv",
+    "medqa_test:s105low": "runs/20261208T053343Z_medqa_test_s105low",
+    "medqa_test:sarvam105": "runs/20261207T214327Z_medqa_test_sarvam105",
+    "medmcqa_test_hi2en:adaptive": "runs/20261208T035747Z_medmcqa_test_hi2en_adaptive_t0.92",
+    "medmcqa_test_hi2en:full_norag": "runs/20261208T035747Z_medmcqa_test_hi2en_full_norag_t0.92",
+    "medmcqa_test_hi2en:sarvam105": "runs/20261208T035747Z_medmcqa_test_hi2en_sarvam105",
+    "medmcqa_test_en:sarvam105": "runs/20261208T045427Z_medmcqa_test_en_sarvam105",
+    "medqa_test:full": "runs/20261208T051339Z_medqa_test_full_t0.92",
+    "medqa_test:rag": "runs/20261208T051339Z_medqa_test_rag_t0.92",
+    "medmcqa_test_hi2en:full": "runs/20261208T051857Z_medmcqa_test_hi2en_full_t0.92",
+    "medmcqa_test_hi2en:rag": "runs/20261208T051857Z_medmcqa_test_hi2en_rag_t0.92",
+    "medmcqa_test_hi2en:s105low": "derived: stage 1 of runs/20261208T035747Z_medmcqa_test_hi2en_adaptive_t0.92"
+  },
+  "table": [
+    {
+      "dataset": "medqa_test",
+      "mode": "s105low",
+      "run": "runs/20261208T053343Z_medqa_test_s105low",
+      "questions": 150,
+      "correct": 134,
+      "accuracy_pct": 89.33,
+      "ci95_pct": [
+        83.38,
+        93.33
+      ],
+      "valid_pct": 98.67,
+      "unparsed": 2,
+      "calls_per_question": 1.0,
+      "tokens_per_question": 1723.7,
+      "cost_rs_standalone": 13.45,
+      "cost_rs_per_question": 0.0897,
+      "escalation_rate_pct": 0.0,
+      "catfish_rate_pct": 0.0,
+      "catfish_runs": 0,
+      "catfish_helped": 0,
+      "catfish_hurt": 0,
+      "catfish_invalid": 0,
+      "agreement": {},
+      "escalation_reasons": {}
+    },
+    {
+      "dataset": "medqa_test",
+      "mode": "sarvam105",
+      "run": "runs/20261207T214327Z_medqa_test_sarvam105",
+      "questions": 150,
+      "correct": 134,
+      "accuracy_pct": 89.33,
+      "ci95_pct": [
+        83.38,
+        93.33
+      ],
+      "valid_pct": 98.0,
+      "unparsed": 3,
+      "calls_per_question": 1.0,
+      "tokens_per_question": 1763.3,
+      "cost_rs_standalone": 13.81,
+      "cost_rs_per_question": 0.0921,
+      "escalation_rate_pct": 0.0,
+      "catfish_rate_pct": 0.0,
+      "catfish_runs": 0,
+      "catfish_helped": 0,
+      "catfish_hurt": 0,
+      "catfish_invalid": 0,
+      "agreement": {},
+      "escalation_reasons": {}
+    },
+    {
+      "dataset": "medqa_test",
+      "mode": "s105conv",
+      "run": "runs/20261207T214327Z_medqa_test_s105conv",
+      "questions": 150,
+      "correct": 108,
+      "accuracy_pct": 72.0,
+      "ci95_pct": [
+        64.33,
+        78.57
+      ],
+      "valid_pct": 100.0,
+      "unparsed": 0,
+      "calls_per_question": 1.0,
+      "tokens_per_question": 407.1,
+      "cost_rs_standalone": 1.58,
+      "cost_rs_per_question": 0.0105,
+      "escalation_rate_pct": 0.0,
+      "catfish_rate_pct": 0.0,
+      "catfish_runs": 0,
+      "catfish_helped": 0,
+      "catfish_hurt": 0,
+      "catfish_invalid": 0,
+      "agreement": {},
+      "escalation_reasons": {}
+    },
+    {
+      "dataset": "medqa_test",
+      "mode": "adaptive",
+      "run": "runs/20261207T214327Z_medqa_test_adaptive_t0.92",
+      "questions": 150,
+      "correct": 135,
+      "accuracy_pct": 90.0,
+      "ci95_pct": [
+        84.16,
+        93.85
+      ],
+      "valid_pct": 100.0,
+      "unparsed": 0,
+      "calls_per_question": 1.41,
+      "tokens_per_question": 2577.1,
+      "cost_rs_standalone": 20.19,
+      "cost_rs_per_question": 0.1346,
+      "escalation_rate_pct": 20.67,
+      "catfish_rate_pct": 0.0,
+      "catfish_runs": 0,
+      "catfish_helped": 0,
+      "catfish_hurt": 0,
+      "catfish_invalid": 0,
+      "agreement": {
+        "all_agree": 17,
+        "disagree": 12,
+        "agent_failed": 2
+      },
+      "escalation_reasons": {
+        "low_confidence": 29,
+        "initial_invalid": 2
+      }
+    },
+    {
+      "dataset": "medqa_test",
+      "mode": "full_norag",
+      "run": "runs/20261207T214327Z_medqa_test_full_norag_t0.92",
+      "questions": 150,
+      "correct": 135,
+      "accuracy_pct": 90.0,
+      "ci95_pct": [
+        84.16,
+        93.85
+      ],
+      "valid_pct": 100.0,
+      "unparsed": 0,
+      "calls_per_question": 1.51,
+      "tokens_per_question": 2918.5,
+      "cost_rs_standalone": 22.84,
+      "cost_rs_per_question": 0.1523,
+      "escalation_rate_pct": 20.67,
+      "catfish_rate_pct": 9.33,
+      "catfish_runs": 14,
+      "catfish_helped": 0,
+      "catfish_hurt": 0,
+      "catfish_invalid": 1,
+      "agreement": {
+        "all_agree": 17,
+        "disagree": 12,
+        "agent_failed": 2
+      },
+      "escalation_reasons": {
+        "low_confidence": 29,
+        "initial_invalid": 2
+      }
+    },
+    {
+      "dataset": "medqa_test",
+      "mode": "rag",
+      "run": "runs/20261208T051339Z_medqa_test_rag_t0.92",
+      "questions": 150,
+      "correct": 135,
+      "accuracy_pct": 90.0,
+      "ci95_pct": [
+        84.16,
+        93.85
+      ],
+      "valid_pct": 100.0,
+      "unparsed": 0,
+      "calls_per_question": 1.41,
+      "tokens_per_question": 2687.2,
+      "cost_rs_standalone": 20.24,
+      "cost_rs_per_question": 0.135,
+      "escalation_rate_pct": 20.67,
+      "catfish_rate_pct": 0.0,
+      "catfish_runs": 0,
+      "catfish_helped": 0,
+      "catfish_hurt": 0,
+      "catfish_invalid": 0,
+      "agreement": {
+        "all_agree": 19,
+        "disagree": 10,
+        "agent_failed": 2
+      },
+      "escalation_reasons": {
+        "low_confidence": 29,
+        "initial_invalid": 2
+      }
+    },
+    {
+      "dataset": "medqa_test",
+      "mode": "full",
+      "run": "runs/20261208T051339Z_medqa_test_full_t0.92",
+      "questions": 150,
+      "correct": 135,
+      "accuracy_pct": 90.0,
+      "ci95_pct": [
+        84.16,
+        93.85
+      ],
+      "valid_pct": 100.0,
+      "unparsed": 0,
+      "calls_per_question": 1.49,
+      "tokens_per_question": 3079.5,
+      "cost_rs_standalone": 23.03,
+      "cost_rs_per_question": 0.1535,
+      "escalation_rate_pct": 20.67,
+      "catfish_rate_pct": 8.0,
+      "catfish_runs": 12,
+      "catfish_helped": 0,
+      "catfish_hurt": 0,
+      "catfish_invalid": 2,
+      "agreement": {
+        "all_agree": 19,
+        "disagree": 10,
+        "agent_failed": 2
+      },
+      "escalation_reasons": {
+        "low_confidence": 29,
+        "initial_invalid": 2
+      }
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "mode": "s105low",
+      "run": "derived: stage 1 of runs/20261208T035747Z_medmcqa_test_hi2en_adaptive_t0.92",
+      "questions": 150,
+      "correct": 106,
+      "accuracy_pct": 70.67,
+      "ci95_pct": [
+        62.94,
+        77.36
+      ],
+      "valid_pct": 99.33,
+      "unparsed": 1,
+      "calls_per_question": 1.0,
+      "tokens_per_question": 1509.0,
+      "cost_rs_standalone": 12.54,
+      "cost_rs_per_question": 0.0836,
+      "escalation_rate_pct": 0.0,
+      "catfish_rate_pct": 0.0
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "mode": "sarvam105",
+      "run": "runs/20261208T035747Z_medmcqa_test_hi2en_sarvam105",
+      "questions": 150,
+      "correct": 105,
+      "accuracy_pct": 70.0,
+      "ci95_pct": [
+        62.24,
+        76.76
+      ],
+      "valid_pct": 100.0,
+      "unparsed": 0,
+      "calls_per_question": 1.0,
+      "tokens_per_question": 1548.2,
+      "cost_rs_standalone": 12.89,
+      "cost_rs_per_question": 0.086,
+      "escalation_rate_pct": 0.0,
+      "catfish_rate_pct": 0.0,
+      "catfish_runs": 0,
+      "catfish_helped": 0,
+      "catfish_hurt": 0,
+      "catfish_invalid": 0,
+      "agreement": {},
+      "escalation_reasons": {}
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "mode": "adaptive",
+      "run": "runs/20261208T035747Z_medmcqa_test_hi2en_adaptive_t0.92",
+      "questions": 150,
+      "correct": 107,
+      "accuracy_pct": 71.33,
+      "ci95_pct": [
+        63.64,
+        77.97
+      ],
+      "valid_pct": 100.0,
+      "unparsed": 0,
+      "calls_per_question": 1.92,
+      "tokens_per_question": 2846.1,
+      "cost_rs_standalone": 23.51,
+      "cost_rs_per_question": 0.1568,
+      "escalation_rate_pct": 46.0,
+      "catfish_rate_pct": 0.0,
+      "catfish_runs": 0,
+      "catfish_helped": 0,
+      "catfish_hurt": 0,
+      "catfish_invalid": 0,
+      "agreement": {
+        "all_agree": 30,
+        "disagree": 38,
+        "agent_failed": 1
+      },
+      "escalation_reasons": {
+        "low_confidence": 68,
+        "initial_invalid": 1
+      }
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "mode": "full_norag",
+      "run": "runs/20261208T035747Z_medmcqa_test_hi2en_full_norag_t0.92",
+      "questions": 150,
+      "correct": 110,
+      "accuracy_pct": 73.33,
+      "ci95_pct": [
+        65.74,
+        79.76
+      ],
+      "valid_pct": 100.0,
+      "unparsed": 0,
+      "calls_per_question": 2.18,
+      "tokens_per_question": 3459.4,
+      "cost_rs_standalone": 28.23,
+      "cost_rs_per_question": 0.1882,
+      "escalation_rate_pct": 46.0,
+      "catfish_rate_pct": 26.0,
+      "catfish_runs": 39,
+      "catfish_helped": 4,
+      "catfish_hurt": 1,
+      "catfish_invalid": 0,
+      "agreement": {
+        "all_agree": 30,
+        "disagree": 38,
+        "agent_failed": 1
+      },
+      "escalation_reasons": {
+        "low_confidence": 68,
+        "initial_invalid": 1
+      }
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "mode": "rag",
+      "run": "runs/20261208T051857Z_medmcqa_test_hi2en_rag_t0.92",
+      "questions": 150,
+      "correct": 107,
+      "accuracy_pct": 71.33,
+      "ci95_pct": [
+        63.64,
+        77.97
+      ],
+      "valid_pct": 100.0,
+      "unparsed": 0,
+      "calls_per_question": 1.92,
+      "tokens_per_question": 3116.4,
+      "cost_rs_standalone": 24.16,
+      "cost_rs_per_question": 0.1611,
+      "escalation_rate_pct": 46.0,
+      "catfish_rate_pct": 0.0,
+      "catfish_runs": 0,
+      "catfish_helped": 0,
+      "catfish_hurt": 0,
+      "catfish_invalid": 0,
+      "agreement": {
+        "all_agree": 35,
+        "disagree": 33,
+        "agent_failed": 1
+      },
+      "escalation_reasons": {
+        "low_confidence": 68,
+        "initial_invalid": 1
+      }
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "mode": "full",
+      "run": "runs/20261208T051857Z_medmcqa_test_hi2en_full_t0.92",
+      "questions": 150,
+      "correct": 109,
+      "accuracy_pct": 72.67,
+      "ci95_pct": [
+        65.04,
+        79.17
+      ],
+      "valid_pct": 100.0,
+      "unparsed": 0,
+      "calls_per_question": 2.15,
+      "tokens_per_question": 3870.4,
+      "cost_rs_standalone": 29.38,
+      "cost_rs_per_question": 0.1959,
+      "escalation_rate_pct": 46.0,
+      "catfish_rate_pct": 22.67,
+      "catfish_runs": 34,
+      "catfish_helped": 3,
+      "catfish_hurt": 1,
+      "catfish_invalid": 0,
+      "agreement": {
+        "all_agree": 35,
+        "disagree": 33,
+        "agent_failed": 1
+      },
+      "escalation_reasons": {
+        "low_confidence": 68,
+        "initial_invalid": 1
+      }
+    },
+    {
+      "dataset": "medmcqa_test_en",
+      "mode": "sarvam105",
+      "run": "runs/20261208T045427Z_medmcqa_test_en_sarvam105",
+      "questions": 150,
+      "correct": 113,
+      "accuracy_pct": 75.33,
+      "ci95_pct": [
+        67.86,
+        81.54
+      ],
+      "valid_pct": 100.0,
+      "unparsed": 0,
+      "calls_per_question": 1.0,
+      "tokens_per_question": 1298.0,
+      "cost_rs_standalone": 10.65,
+      "cost_rs_per_question": 0.071,
+      "escalation_rate_pct": 0.0,
+      "catfish_rate_pct": 0.0,
+      "catfish_runs": 0,
+      "catfish_helped": 0,
+      "catfish_hurt": 0,
+      "catfish_invalid": 0,
+      "agreement": {},
+      "escalation_reasons": {}
+    }
+  ],
+  "mcnemar": [
+    {
+      "dataset": "medqa_test",
+      "a": "adaptive",
+      "b": "s105low",
+      "a_right_b_wrong": 1,
+      "b_right_a_wrong": 0,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "adaptive",
+      "b": "sarvam105",
+      "a_right_b_wrong": 5,
+      "b_right_a_wrong": 4,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "adaptive",
+      "b": "s105conv",
+      "a_right_b_wrong": 27,
+      "b_right_a_wrong": 0,
+      "p_exact_mcnemar": 1.4901161193847656e-08
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "full_norag",
+      "b": "s105low",
+      "a_right_b_wrong": 1,
+      "b_right_a_wrong": 0,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "full_norag",
+      "b": "sarvam105",
+      "a_right_b_wrong": 5,
+      "b_right_a_wrong": 4,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "full_norag",
+      "b": "s105conv",
+      "a_right_b_wrong": 27,
+      "b_right_a_wrong": 0,
+      "p_exact_mcnemar": 1.4901161193847656e-08
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "rag",
+      "b": "s105low",
+      "a_right_b_wrong": 1,
+      "b_right_a_wrong": 0,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "rag",
+      "b": "sarvam105",
+      "a_right_b_wrong": 5,
+      "b_right_a_wrong": 4,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "rag",
+      "b": "s105conv",
+      "a_right_b_wrong": 27,
+      "b_right_a_wrong": 0,
+      "p_exact_mcnemar": 1.4901161193847656e-08
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "full",
+      "b": "s105low",
+      "a_right_b_wrong": 1,
+      "b_right_a_wrong": 0,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "full",
+      "b": "sarvam105",
+      "a_right_b_wrong": 5,
+      "b_right_a_wrong": 4,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "full",
+      "b": "s105conv",
+      "a_right_b_wrong": 27,
+      "b_right_a_wrong": 0,
+      "p_exact_mcnemar": 1.4901161193847656e-08
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "rag",
+      "b": "adaptive",
+      "a_right_b_wrong": 0,
+      "b_right_a_wrong": 0,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "full",
+      "b": "full_norag",
+      "a_right_b_wrong": 0,
+      "b_right_a_wrong": 0,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medqa_test",
+      "a": "full_norag",
+      "b": "adaptive",
+      "a_right_b_wrong": 0,
+      "b_right_a_wrong": 0,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "a": "adaptive",
+      "b": "s105low",
+      "a_right_b_wrong": 4,
+      "b_right_a_wrong": 3,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "a": "adaptive",
+      "b": "sarvam105",
+      "a_right_b_wrong": 7,
+      "b_right_a_wrong": 5,
+      "p_exact_mcnemar": 0.7744140625
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "a": "full_norag",
+      "b": "s105low",
+      "a_right_b_wrong": 6,
+      "b_right_a_wrong": 2,
+      "p_exact_mcnemar": 0.2890625
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "a": "full_norag",
+      "b": "sarvam105",
+      "a_right_b_wrong": 10,
+      "b_right_a_wrong": 5,
+      "p_exact_mcnemar": 0.3017578125
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "a": "rag",
+      "b": "s105low",
+      "a_right_b_wrong": 5,
+      "b_right_a_wrong": 4,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "a": "rag",
+      "b": "sarvam105",
+      "a_right_b_wrong": 8,
+      "b_right_a_wrong": 6,
+      "p_exact_mcnemar": 0.79052734375
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "a": "full",
+      "b": "s105low",
+      "a_right_b_wrong": 7,
+      "b_right_a_wrong": 4,
+      "p_exact_mcnemar": 0.548828125
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "a": "full",
+      "b": "sarvam105",
+      "a_right_b_wrong": 11,
+      "b_right_a_wrong": 7,
+      "p_exact_mcnemar": 0.480682373046875
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "a": "rag",
+      "b": "adaptive",
+      "a_right_b_wrong": 1,
+      "b_right_a_wrong": 1,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "a": "full",
+      "b": "full_norag",
+      "a_right_b_wrong": 2,
+      "b_right_a_wrong": 3,
+      "p_exact_mcnemar": 1.0
+    },
+    {
+      "dataset": "medmcqa_test_hi2en",
+      "a": "full_norag",
+      "b": "adaptive",
+      "a_right_b_wrong": 4,
+      "b_right_a_wrong": 1,
+      "p_exact_mcnemar": 0.375
+    }
+  ],
+  "translation_control": {
+    "a": "sarvam105 original English",
+    "b": "sarvam105 Hindi→English",
+    "a_right_b_wrong": 15,
+    "b_right_a_wrong": 7,
+    "p_exact_mcnemar": 0.13380050659179688
+  },
+  "subject_split": {
+    "medmcqa_test_hi2en:adaptive": {
+      "dental": {
+        "correct": 14,
+        "questions": 33
+      },
+      "other": {
+        "correct": 93,
+        "questions": 117
+      }
+    },
+    "medmcqa_test_hi2en:full_norag": {
+      "dental": {
+        "correct": 15,
+        "questions": 33
+      },
+      "other": {
+        "correct": 95,
+        "questions": 117
+      }
+    },
+    "medmcqa_test_hi2en:sarvam105": {
+      "dental": {
+        "correct": 14,
+        "questions": 33
+      },
+      "other": {
+        "correct": 91,
+        "questions": 117
+      }
+    },
+    "medmcqa_test_en:sarvam105": {
+      "dental": {
+        "correct": 15,
+        "questions": 33
+      },
+      "other": {
+        "correct": 98,
+        "questions": 117
+      }
+    },
+    "medmcqa_test_hi2en:full": {
+      "dental": {
+        "correct": 15,
+        "questions": 33
+      },
+      "other": {
+        "correct": 94,
+        "questions": 117
+      }
+    },
+    "medmcqa_test_hi2en:rag": {
+      "dental": {
+        "correct": 15,
+        "questions": 33
+      },
+      "other": {
+        "correct": 92,
+        "questions": 117
+      }
+    },
+    "medmcqa_test_hi2en:s105low": {
+      "dental": {
+        "correct": 15,
+        "questions": 33
+      },
+      "other": {
+        "correct": 91,
+        "questions": 117
+      }
+    }
+  },
+  "total_spend_rs_all_calls": 112.19,
+  "real_api_calls": 1491
+}
