@@ -1,0 +1,210 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="aura-medagents" name="AURA-MedAgents architecture">
+    <mxGraphModel dx="1700" dy="1300" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1320" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="title" value="&lt;b&gt;AURA-MedAgents&lt;/b&gt; — Sarvam-only adaptive multi-agent clinical decision-making (confidence-gated escalation, majority vote, Selective Catfish, optional BM25 RAG)" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1300" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Datasets -->
+        <mxCell id="data" value="&lt;b&gt;Benchmarks (test 150 q each, dev 30 q)&lt;/b&gt;&lt;br&gt;• MedQA-USMLE 4-option (English)&lt;br&gt;• MedMCQA single-answer: original English,&lt;br&gt;&amp;nbsp;&amp;nbsp;Hindi→English, direct Hindi&lt;br&gt;Fixed seed 2026, pinned HF revisions, SHA-256" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="300" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="trans" value="&lt;b&gt;IndicTrans2 dist-200M (local, CPU)&lt;/b&gt;&lt;br&gt;EN → HI → EN, beam 5, no sampling&lt;br&gt;Round-trip chrF++: test 68.65, dev 64.67" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#dae8fc;strokeColor=#6c8ebf;dashed=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="180" width="300" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_data_trans" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=block;" edge="1" parent="1" source="data" target="trans">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Input -->
+        <mxCell id="input" value="&lt;b&gt;Input&lt;/b&gt;: clinical MCQ&lt;br&gt;question stem + options A / B / C / D" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="380" y="75" width="380" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_data_input" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="data" target="input">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Stage 1 -->
+        <mxCell id="stage1" value="&lt;b&gt;Stage 1 — Sarvam-105B (reasoning_effort = low)&lt;/b&gt;&lt;br&gt;Role: independent clinical assessment (no evidence)&lt;br&gt;Returns JSON: {answer, confidence 0–1, explanation, evidence_ids}&lt;br&gt;&lt;i&gt;Same call = s105low single-model baseline&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="170" width="380" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_input_stage1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="input" target="stage1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Parser -->
+        <mxCell id="parser" value="&lt;b&gt;Robust reply parser&lt;/b&gt;: strict JSON → {…} span → regex key → lone letter → unparsed" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="290" width="380" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_stage1_parser" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="stage1" target="parser">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Gate -->
+        <mxCell id="gate" value="&lt;b&gt;Confidence gate&lt;/b&gt;&lt;br&gt;valid answer AND&lt;br&gt;confidence ≥ 0.92?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="445" y="370" width="250" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_parser_gate" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="parser" target="gate">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="thrnote" value="Threshold 0.92 chosen on dev only (exact sweep), then frozen for all test runs" style="text;html=1;whiteSpace=wrap;fontSize=10;fontColor=#666666;align=left;" vertex="1" parent="1">
+          <mxGeometry x="705" y="370" width="200" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Escalation container -->
+        <mxCell id="esc" value="&lt;b&gt;Escalation&lt;/b&gt; (modes adaptive, full_norag, rag, full) — two extra agents answer independently, in parallel roles" style="swimlane;html=1;startSize=26;whiteSpace=wrap;fillColor=#f8f4fb;strokeColor=#9673a6;fontSize=11;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="180" y="530" width="780" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="agentA" value="&lt;b&gt;Agent A — Sarvam-105B (reasoning_effort = medium)&lt;/b&gt;&lt;br&gt;Role: differential-diagnosis specialist —&lt;br&gt;rule each option in or out from the findings&lt;br&gt;No retrieved evidence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="esc">
+          <mxGeometry x="30" y="45" width="340" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="agentB" value="&lt;b&gt;Agent B — sarvam-105b-conversations&lt;/b&gt;&lt;br&gt;(non-reasoning variant)&lt;br&gt;Role: evidence and guideline reviewer —&lt;br&gt;check options against standard guidelines&lt;br&gt;&lt;i&gt;rag / full: receives top-3 BM25 passages&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="esc">
+          <mxGeometry x="410" y="45" width="340" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_gate_esc" value="No → escalate&lt;br&gt;(low_confidence / confidence_missing / initial_invalid)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gate" target="esc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- RAG -->
+        <mxCell id="rag" value="&lt;b&gt;RAG (modes rag, full only)&lt;/b&gt;" style="swimlane;html=1;startSize=26;whiteSpace=wrap;dashed=1;fillColor=#fff8ee;strokeColor=#d79b00;fontSize=11;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="430" width="330" height="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="corpus" value="&lt;b&gt;MedRAG Textbooks corpus&lt;/b&gt;&lt;br&gt;18 USMLE reference textbooks&lt;br&gt;125,847 snippets (≤ 1000 chars)&lt;br&gt;13-gram leakage check: 0 leaked" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="rag">
+          <mxGeometry x="20" y="40" width="290" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="bm25" value="&lt;b&gt;BM25 retriever&lt;/b&gt; (k1 = 1.5, b = 0.75)&lt;br&gt;Query = question stem&lt;br&gt;Returns top-3 passages with IDs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="rag">
+          <mxGeometry x="20" y="170" width="290" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_corpus_bm25" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="rag" source="corpus" target="bm25">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_input_bm25" value="query" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=block;strokeColor=#d79b00;fontSize=10;" edge="1" parent="1" source="input" target="bm25">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1350" y="105"/>
+              <mxPoint x="1350" y="645"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_bm25_B" value="top-3 passages" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=block;strokeColor=#d79b00;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="bm25" target="agentB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Vote -->
+        <mxCell id="vote" value="&lt;b&gt;Majority vote over 3 agents&lt;/b&gt; (Stage 1, Agent A, Agent B)&lt;br&gt;Tie-break priority: Agent A &amp;gt; Stage 1 &amp;gt; Agent B" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="770" width="380" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_A_vote" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="agentA" target="vote">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_B_vote" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="agentB" target="vote">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_stage1_vote" value="stage-1 answer&lt;br&gt;is the 3rd vote" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;jumpStyle=arc;" edge="1" parent="1" source="parser" target="vote">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="150" y="315"/>
+              <mxPoint x="150" y="800"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Catfish decision -->
+        <mxCell id="gate2" value="&lt;b&gt;Catfish mode&lt;/b&gt; (full_norag / full)&lt;br&gt;AND agents disagree&lt;br&gt;or an agent failed?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="445" y="860" width="250" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_vote_gate2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="vote" target="gate2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Catfish -->
+        <mxCell id="catfish" value="&lt;b&gt;Selective Catfish — Sarvam-105B (medium)&lt;/b&gt;&lt;br&gt;Critic + final adjudicator: sees all 3 answers,&lt;br&gt;confidences, explanations and each agent's role;&lt;br&gt;challenges competing diagnoses, picks the answer&lt;br&gt;&lt;i&gt;full: also sees the top-3 passages&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="780" y="870" width="360" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_gate2_catfish" value="Yes" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gate2" target="catfish">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_bm25_catfish" value="passages (full)" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=block;strokeColor=#d79b00;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="bm25" target="catfish">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1165" y="830"/>
+              <mxPoint x="1080" y="830"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Final output -->
+        <mxCell id="final" value="&lt;b&gt;Final output&lt;/b&gt;&lt;br&gt;answer (A–D), confidence, explanation,&lt;br&gt;evidence_ids, source (stage 1 / vote / Catfish)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="380" y="1040" width="380" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_gate2_final" value="No → vote is final" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gate2" target="final">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_catfish_final" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="catfish" target="final">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="960" y="1080"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_gate_final" value="Yes → stage-1 answer is final (no extra calls)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;jumpStyle=arc;" edge="1" parent="1" source="gate" target="final">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="100" y="430"/>
+              <mxPoint x="100" y="1080"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Evaluation -->
+        <mxCell id="eval" value="&lt;b&gt;Evaluation&lt;/b&gt; (scripts/evaluate.py, from run logs only)&lt;br&gt;Accuracy + Wilson 95% CI · exact McNemar paired by question ID&lt;br&gt;valid / unparsed % · calls, tokens and Rs per question · escalation and Catfish rates, helped / hurt" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;dashed=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="300" y="1160" width="540" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_final_eval" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;endArrow=block;" edge="1" parent="1" source="final" target="eval">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Engineering layer -->
+        <mxCell id="infra" value="&lt;b&gt;Engineering and reproducibility layer&lt;/b&gt; (applies to every model call)&lt;br&gt;&lt;br&gt;• Sarvam API, OpenAI-compatible; temperature 0.1, max_tokens 8192&lt;br&gt;• API keys only from environment variables; pre-commit secret check&lt;br&gt;• Retries on 429 / 5xx / connection errors: up to 6 attempts, exponential backoff + jitter, Retry-After; 401 / 403 / 404 fatal&lt;br&gt;• Call cache keyed by SHA-256 of (model, prompt, settings): reruns and shared calls cost Rs 0&lt;br&gt;• Append-only spend ledger runs/calls.jsonl (tokens, Rs, latency, finish_reason)&lt;br&gt;• Budget guards: per-run cap, Rs 1,000 project cap, worst-case pre-check&lt;br&gt;• Early-failure guard: stop if first 5 fresh replies are unusable&lt;br&gt;• Code freeze: SHA-256 of pipeline code checked before every test run&lt;br&gt;• Every run writes a new folder: config.json, results.jsonl, summary.json" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="60" width="300" height="420" as="geometry"/>
+        </mxCell>
+
+        <!-- Modes -->
+        <mxCell id="modes" value="&lt;b&gt;Modes&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;u&gt;Single-model baselines&lt;/u&gt;&lt;br&gt;• s105low: Stage 1 only (105B, low)&lt;br&gt;• sarvam105: 105B, medium&lt;br&gt;• s105conv: 105B-conversations&lt;br&gt;&lt;br&gt;&lt;u&gt;Multi-agent&lt;/u&gt;&lt;br&gt;• adaptive: gate + escalation + vote&lt;br&gt;• full_norag: adaptive + Selective Catfish&lt;br&gt;• rag: adaptive + BM25 passages to Agent B&lt;br&gt;• full: full_norag + passages to Agent B and Catfish" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fillColor=#ffffff;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="510" width="300" height="250" as="geometry"/>
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;" style="swimlane;html=1;startSize=24;fillColor=#ffffff;strokeColor=#999999;fontSize=11;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="790" width="300" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg1" value="Sarvam model call" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="legend">
+          <mxGeometry x="15" y="35" width="130" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg2" value="Decision" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="legend">
+          <mxGeometry x="155" y="30" width="130" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg3" value="RAG (rag / full only)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;dashed=1;fontSize=10;" vertex="1" parent="legend">
+          <mxGeometry x="15" y="80" width="130" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg4" value="Data / input" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="legend">
+          <mxGeometry x="155" y="80" width="130" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg5" value="Output / evaluation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="legend">
+          <mxGeometry x="15" y="125" width="130" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg6" value="Processing / infrastructure" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="legend">
+          <mxGeometry x="155" y="125" width="130" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg7" value="Solid arrow: main flow · dashed arrow: optional / data flow" style="text;html=1;whiteSpace=wrap;fontSize=10;align=left;" vertex="1" parent="legend">
+          <mxGeometry x="15" y="170" width="270" height="40" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
