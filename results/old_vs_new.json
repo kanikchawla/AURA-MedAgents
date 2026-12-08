@@ -334,5 +334,269 @@
     "full_norag": 2918.5,
     "rag": 2687.2,
     "full": 3079.5
+  },
+  "hindi_same_questions": {
+    "runs": {
+      "hi2en:adaptive": {
+        "run": "runs/20261208T115231Z_medmcqa_oldset_test_hi2en_adaptive_t0.92",
+        "correct": 109,
+        "questions": 150,
+        "accuracy_pct": 72.67,
+        "tokens_per_question": 3061.5,
+        "cost_rs_standalone": 25.5462
+      },
+      "hi2en:s105low": {
+        "derived_from": "runs/20261208T115231Z_medmcqa_oldset_test_hi2en_adaptive_t0.92",
+        "correct": 110,
+        "questions": 150
+      },
+      "hi2en:full_norag": {
+        "run": "runs/20261208T115231Z_medmcqa_oldset_test_hi2en_full_norag_t0.92",
+        "correct": 110,
+        "questions": 150,
+        "accuracy_pct": 73.33,
+        "tokens_per_question": 3823.0,
+        "cost_rs_standalone": 31.4961
+      },
+      "hi:adaptive": {
+        "run": "runs/20261208T162001Z_medmcqa_oldset_test_hi_adaptive_t0.92",
+        "correct": 110,
+        "questions": 150,
+        "accuracy_pct": 73.33,
+        "tokens_per_question": 2830.2,
+        "cost_rs_standalone": 23.5394
+      },
+      "hi:s105low": {
+        "derived_from": "runs/20261208T162001Z_medmcqa_oldset_test_hi_adaptive_t0.92",
+        "correct": 116,
+        "questions": 150
+      },
+      "hi:full_norag": {
+        "run": "runs/20261208T162001Z_medmcqa_oldset_test_hi_full_norag_t0.92",
+        "correct": 116,
+        "questions": 150,
+        "accuracy_pct": 77.33,
+        "tokens_per_question": 3418.9,
+        "cost_rs_standalone": 28.0961
+      }
+    },
+    "paired": [
+      {
+        "form": "hi2en",
+        "old_run": "claude-haiku-5-5__medmcqa_hi_tt__adaptive-light__cf-both__s0",
+        "new_mode": "adaptive",
+        "questions": 150,
+        "new_correct": 109,
+        "old_correct": 107,
+        "new_right_old_wrong": 14,
+        "old_right_new_wrong": 12,
+        "p_exact_mcnemar": 0.845019,
+        "old_tokens_per_question": 25659.0
+      },
+      {
+        "form": "hi2en",
+        "old_run": "claude-haiku-5-5__medmcqa_hi_tt__adaptive-light__cf-both__s0",
+        "new_mode": "s105low",
+        "questions": 150,
+        "new_correct": 110,
+        "old_correct": 107,
+        "new_right_old_wrong": 15,
+        "old_right_new_wrong": 12,
+        "p_exact_mcnemar": 0.701108,
+        "old_tokens_per_question": 25659.0
+      },
+      {
+        "form": "hi2en",
+        "old_run": "claude-haiku-5-5__medmcqa_hi_tt__adaptive-light__cf-both__s0",
+        "new_mode": "full_norag",
+        "questions": 150,
+        "new_correct": 110,
+        "old_correct": 107,
+        "new_right_old_wrong": 16,
+        "old_right_new_wrong": 13,
+        "p_exact_mcnemar": 0.711071,
+        "old_tokens_per_question": 25659.0
+      },
+      {
+        "form": "hi2en",
+        "old_run": "claude-haiku-5-5__medmcqa_hi_tt__zeroshot-light__cf-none__s0",
+        "new_mode": "adaptive",
+        "questions": 150,
+        "new_correct": 109,
+        "old_correct": 112,
+        "new_right_old_wrong": 11,
+        "old_right_new_wrong": 14,
+        "p_exact_mcnemar": 0.690038,
+        "old_tokens_per_question": 603.2
+      },
+      {
+        "form": "hi2en",
+        "old_run": "claude-haiku-5-5__medmcqa_hi_tt__zeroshot-light__cf-none__s0",
+        "new_mode": "s105low",
+        "questions": 150,
+        "new_correct": 110,
+        "old_correct": 112,
+        "new_right_old_wrong": 11,
+        "old_right_new_wrong": 13,
+        "p_exact_mcnemar": 0.83882,
+        "old_tokens_per_question": 603.2
+      },
+      {
+        "form": "hi2en",
+        "old_run": "claude-haiku-5-5__medmcqa_hi_tt__zeroshot-light__cf-none__s0",
+        "new_mode": "full_norag",
+        "questions": 150,
+        "new_correct": 110,
+        "old_correct": 112,
+        "new_right_old_wrong": 12,
+        "old_right_new_wrong": 14,
+        "p_exact_mcnemar": 0.845019,
+        "old_tokens_per_question": 603.2
+      },
+      {
+        "form": "hi2en",
+        "old_run": "sarvam-105b__medmcqa_hi_tt__adaptive-light__cf-both__s0",
+        "new_mode": "adaptive",
+        "questions": 40,
+        "new_correct": 25,
+        "old_correct": 19,
+        "new_right_old_wrong": 7,
+        "old_right_new_wrong": 1,
+        "p_exact_mcnemar": 0.070312,
+        "old_tokens_per_question": 36783.6
+      },
+      {
+        "form": "hi2en",
+        "old_run": "sarvam-105b__medmcqa_hi_tt__adaptive-light__cf-both__s0",
+        "new_mode": "s105low",
+        "questions": 40,
+        "new_correct": 26,
+        "old_correct": 19,
+        "new_right_old_wrong": 8,
+        "old_right_new_wrong": 1,
+        "p_exact_mcnemar": 0.039062,
+        "old_tokens_per_question": 36783.6
+      },
+      {
+        "form": "hi2en",
+        "old_run": "sarvam-105b__medmcqa_hi_tt__adaptive-light__cf-both__s0",
+        "new_mode": "full_norag",
+        "questions": 40,
+        "new_correct": 25,
+        "old_correct": 19,
+        "new_right_old_wrong": 7,
+        "old_right_new_wrong": 1,
+        "p_exact_mcnemar": 0.070312,
+        "old_tokens_per_question": 36783.6
+      },
+      {
+        "form": "hi2en",
+        "old_run": "sarvam-105b__medmcqa_hi_tt__zeroshot-light__cf-none__s0",
+        "new_mode": "adaptive",
+        "questions": 150,
+        "new_correct": 109,
+        "old_correct": 99,
+        "new_right_old_wrong": 17,
+        "old_right_new_wrong": 7,
+        "p_exact_mcnemar": 0.063915,
+        "old_tokens_per_question": 1570.3
+      },
+      {
+        "form": "hi2en",
+        "old_run": "sarvam-105b__medmcqa_hi_tt__zeroshot-light__cf-none__s0",
+        "new_mode": "s105low",
+        "questions": 150,
+        "new_correct": 110,
+        "old_correct": 99,
+        "new_right_old_wrong": 18,
+        "old_right_new_wrong": 7,
+        "p_exact_mcnemar": 0.043285,
+        "old_tokens_per_question": 1570.3
+      },
+      {
+        "form": "hi2en",
+        "old_run": "sarvam-105b__medmcqa_hi_tt__zeroshot-light__cf-none__s0",
+        "new_mode": "full_norag",
+        "questions": 150,
+        "new_correct": 110,
+        "old_correct": 99,
+        "new_right_old_wrong": 19,
+        "old_right_new_wrong": 8,
+        "p_exact_mcnemar": 0.052239,
+        "old_tokens_per_question": 1570.3
+      },
+      {
+        "form": "hi",
+        "old_run": "claude-haiku-5-5__medmcqa_hi_native__zeroshot-light__cf-none__s0",
+        "new_mode": "adaptive",
+        "questions": 150,
+        "new_correct": 110,
+        "old_correct": 119,
+        "new_right_old_wrong": 9,
+        "old_right_new_wrong": 18,
+        "p_exact_mcnemar": 0.122078,
+        "old_tokens_per_question": 705.4
+      },
+      {
+        "form": "hi",
+        "old_run": "claude-haiku-5-5__medmcqa_hi_native__zeroshot-light__cf-none__s0",
+        "new_mode": "s105low",
+        "questions": 150,
+        "new_correct": 116,
+        "old_correct": 119,
+        "new_right_old_wrong": 11,
+        "old_right_new_wrong": 14,
+        "p_exact_mcnemar": 0.690038,
+        "old_tokens_per_question": 705.4
+      },
+      {
+        "form": "hi",
+        "old_run": "claude-haiku-5-5__medmcqa_hi_native__zeroshot-light__cf-none__s0",
+        "new_mode": "full_norag",
+        "questions": 150,
+        "new_correct": 116,
+        "old_correct": 119,
+        "new_right_old_wrong": 12,
+        "old_right_new_wrong": 15,
+        "p_exact_mcnemar": 0.701108,
+        "old_tokens_per_question": 705.4
+      },
+      {
+        "form": "hi",
+        "old_run": "sarvam-105b__medmcqa_hi_native__zeroshot-light__cf-none__s0",
+        "new_mode": "adaptive",
+        "questions": 150,
+        "new_correct": 110,
+        "old_correct": 89,
+        "new_right_old_wrong": 28,
+        "old_right_new_wrong": 7,
+        "p_exact_mcnemar": 0.000508,
+        "old_tokens_per_question": 1752.5
+      },
+      {
+        "form": "hi",
+        "old_run": "sarvam-105b__medmcqa_hi_native__zeroshot-light__cf-none__s0",
+        "new_mode": "s105low",
+        "questions": 150,
+        "new_correct": 116,
+        "old_correct": 89,
+        "new_right_old_wrong": 32,
+        "old_right_new_wrong": 5,
+        "p_exact_mcnemar": 7e-06,
+        "old_tokens_per_question": 1752.5
+      },
+      {
+        "form": "hi",
+        "old_run": "sarvam-105b__medmcqa_hi_native__zeroshot-light__cf-none__s0",
+        "new_mode": "full_norag",
+        "questions": 150,
+        "new_correct": 116,
+        "old_correct": 89,
+        "new_right_old_wrong": 32,
+        "old_right_new_wrong": 5,
+        "p_exact_mcnemar": 7e-06,
+        "old_tokens_per_question": 1752.5
+      }
+    ]
   }
 }

@@ -1,0 +1,18 @@
+{
+  "created_utc": "2026-12-08T11:52:25+00:00",
+  "source": "earlier BTP project (MDAgents + Catfish), Hindi MedMCQA test set",
+  "files": {
+    "medmcqa_oldset_test_hi2en.jsonl": {
+      "from": "medmcqa_hi_tt/test.jsonl",
+      "from_sha256": "f56cdbb208284c6425ab4944b3d631db243b35ea33d979ea4dfb2424589dfd78",
+      "rows": 150,
+      "sha256": "253421a73ea1a2d838b3869425c087ef6c4f1eb10fb43c9b0aa2e58a878a8df9"
+    },
+    "medmcqa_oldset_test_hi.jsonl": {
+      "from": "medmcqa_hi_native/test.jsonl",
+      "from_sha256": "a6199e47e755256b3e814f52d7fa74eddf4adfcb9892220a4cec1d4c2b32a58c",
+      "rows": 150,
+      "sha256": "648f7e70823a43ea21568cfaa095f3c5760c8a10e26a1917da80085031a09733"
+    }
+  }
+}

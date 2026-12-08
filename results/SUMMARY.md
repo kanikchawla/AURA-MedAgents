@@ -141,3 +141,48 @@ Rs 60 per million output tokens) that have not been checked against the Sarvam d
 - **RAG was added after the main freeze.** It was evaluated as a separate experiment, with no code
   change (D22).
 - **Rupee costs are provisional** (see Cost).
+
+## Earlier architecture's Hindi test set (D26)
+
+The new system was also run on the earlier project's 150 Hindi MedMCQA questions, exactly as the
+earlier system saw them, so old and new can be compared question by question. The numbers come
+from `results/old_vs_new.json` (`hindi_same_questions`).
+
+| | Hindi→English | Direct Hindi |
+|---|---|---|
+| New: Sarvam-105B low (stage 1 alone)* | 110/150 (73.3%) | 116/150 (77.3%) |
+| New: `adaptive` | 109/150 (72.7%) | 110/150 (73.3%) |
+| New: `full_norag` | 110/150 (73.3%) | 116/150 (77.3%) |
+| Old: Sarvam-105B zero-shot | 99/150 (66.0%) | 89/150 (59.3%) |
+| Old: Sarvam-105B MDAgents + Catfish | 19/40 (47.5%) | not run |
+| Old: Claude Haiku 5.5 zero-shot | 112/150 (74.7%) | 119/150 (79.3%) |
+| Old: Claude Haiku 5.5 MDAgents + Catfish | 107/150 (71.3%) | not run |
+
+\* From the stage-1 calls of the `adaptive` run.
+
+Paired comparisons of `full_norag` with earlier runs on the same questions (wins = only the new
+system right; losses = only the earlier run right):
+
+| Earlier run | Questions | Wins / losses | p |
+|---|---|---|---|
+| Sarvam MDAgents + Catfish, Hindi→English | 40 | 7 / 1 | 0.070 |
+| Sarvam zero-shot, Hindi→English | 150 | 19 / 8 | 0.052 |
+| Haiku MDAgents + Catfish, Hindi→English | 150 | 16 / 13 | 0.71 |
+| Haiku zero-shot, Hindi→English | 150 | 12 / 14 | 0.85 |
+| Sarvam zero-shot, direct Hindi | 150 | 32 / 5 | < 0.0001 |
+| Haiku zero-shot, direct Hindi | 150 | 12 / 15 | 0.70 |
+
+- **Against the earlier multi-agent systems** the new one is ahead but not significantly: 25 vs 19
+  of 40 against Sarvam MDAgents + Catfish, and 110 vs 107 against Haiku MDAgents + Catfish. It uses
+  3,823 tokens per question against 36,784 (Sarvam) and 25,659 (Haiku).
+- **Against earlier Sarvam alone on direct Hindi** it wins clearly (116 vs 89). Part of that gap is
+  the earlier free-text parser: 22 earlier answers were unparsed, and read post hoc the earlier
+  score would be 68.0%.
+- **Earlier Claude Haiku 5.5 alone is still level or slightly ahead** on this set (119 direct, 112
+  Hindi→English).
+- **Escalation without Catfish hurt on direct Hindi here.** Voting fixed 5 stage-1 answers and broke
+  11 (`adaptive` 110 vs stage 1 116). Catfish ran on 35 questions, fixed 6 and broke none, which
+  brought `full_norag` back to 116. On Hindi→English, voting fixed 4 and broke 5, and Catfish fixed
+  3 and broke 2.
+- **Results on this set agree with the new set:** `full_norag` scored 116 vs 115 on direct Hindi and
+  110 vs 110 on Hindi→English.

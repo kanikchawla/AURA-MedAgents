@@ -280,6 +280,22 @@ now reports direct Hindi (tables, McNemar, figures) and compares the three input
   compiled locally because no LaTeX installation is available.
 - **Who:** requested by the user; no design or code change to the frozen pipeline.
 
+### D26 (2026-12-08): New system run on the earlier project's Hindi test set (paired old-vs-new)
+- **Why:** the earlier and new Hindi MedMCQA sets share only 5 questions, so the earlier
+  comparison was aggregate only. The user approved about Rs 55 to run the new system on the
+  earlier set.
+- **Data:** `scripts/build_oldset.py` copies the earlier set unchanged (question text, options and
+  gold answers) from `../btp_experiments/btp_code/data/medmcqa_hi_tt` and `medmcqa_hi_native` into
+  `data/medmcqa_oldset_test_hi2en.jsonl` and `data/medmcqa_oldset_test_hi.jsonl`. The SHA-256 of
+  every input and output is in `data/oldset_metadata.json`. No code change: `run.py` takes any data
+  file and enforced the frozen hash and threshold 0.92.
+- **Runs:** `adaptive` and `full_norag` on both forms (4 runs in `runs/20261208T115231Z_*` and
+  `runs/20261208T162001Z_*`), all complete, 100% valid. They cost about Rs 57; the total project
+  spend is now Rs 214.61.
+- **Analysis:** `scripts/compare_old.py` (section `hindi_same_questions` of
+  `results/old_vs_new.json`) pairs these runs with the earlier runs by question ID.
+- **Who:** requested by the user.
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only

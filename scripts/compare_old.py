@@ -92,10 +92,52 @@ def main() -> int:
                                   "p_exact_mcnemar": round(mcnemar(win, loss), 6)})
     new_tok = {t["mode"]: t["tokens_per_question"] for t in ev["table"] if t["dataset"] == "medqa_test"}
     out["new_tokens_per_question_medqa"] = new_tok
+    out["hindi_same_questions"] = hindi(args.old, olds, old_tok)
     figure(out, new_tok)
     (ROOT / "results" / "old_vs_new.json").write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps(out, indent=2))
     return 0
+
+
+def hindi(old: Path, olds: dict, old_tok: dict) -> dict:
+    """New system on the earlier Hindi test set (data/medmcqa_oldset_test_*.jsonl, D26), paired by question."""
+    out = {"runs": {}, "paired": []}
+    forms = {"hi2en": "medmcqa_hi_tt", "hi": "medmcqa_hi_native"}
+    for suffix, old_name in forms.items():
+        new = {}
+        for mode in ("adaptive", "full_norag"):
+            folders = sorted(f for f in (ROOT / "runs").glob(f"*_medmcqa_oldset_test_{suffix}_{mode}_t0.92")
+                             if json.loads((f / "summary.json").read_text()).get("complete"))
+            if not folders:
+                continue
+            f = folders[0]
+            rows = read_jsonl(f / "results.jsonl")
+            src = lambda r: r["id"].rsplit("-", 1)[0]
+            new[mode] = {src(r): r["correct"] for r in rows}
+            summ = json.loads((f / "summary.json").read_text())
+            out["runs"][f"{suffix}:{mode}"] = {"run": str(f.relative_to(ROOT)), "correct": summ["correct"],
+                                              "questions": summ["questions"], "accuracy_pct": summ["accuracy_pct"],
+                                              "tokens_per_question": summ["tokens_per_question"],
+                                              "cost_rs_standalone": summ["cost_rs_standalone"]}
+            if mode == "adaptive":  # stage 1 alone = the first agent of every adaptive row
+                new["s105low"] = {src(r): r["agents"][0]["valid"] and r["agents"][0]["answer"] == r["gold"] for r in rows}
+                out["runs"][f"{suffix}:s105low"] = {"derived_from": str(f.relative_to(ROOT)),
+                                                   "correct": sum(new["s105low"].values()), "questions": len(rows)}
+        for name, res in sorted(olds.items()):
+            if f"__{old_name}__" not in name:
+                continue
+            for mode, nres in new.items():
+                ids = list(res)
+                a = [nres[i] for i in ids]
+                b = [res[i] for i in ids]
+                win = sum(x and not y for x, y in zip(a, b))
+                loss = sum(y and not x for x, y in zip(a, b))
+                out["paired"].append({"form": suffix, "old_run": name, "new_mode": mode, "questions": len(ids),
+                                      "new_correct": sum(a), "old_correct": sum(b),
+                                      "new_right_old_wrong": win, "old_right_new_wrong": loss,
+                                      "p_exact_mcnemar": round(mcnemar(win, loss), 6),
+                                      "old_tokens_per_question": old_tok[name]})
+    return out
 
 
 def figure(out: dict, new_tok: dict) -> None:
