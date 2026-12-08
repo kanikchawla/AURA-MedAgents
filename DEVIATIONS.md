@@ -238,6 +238,18 @@ cap at 127/150 and was finished with `--resume` (Rs 2 cap, user-approved) in the
 RAG test spend Rs 9.95.
 *Decided by: user (corpus choice, 2026-12-08); build and check by Claude.*
 
+### D23 (2026-12-08): Test-suite bug created two duplicate test runs (no cost)
+The last check in `tests/test_offline.py` expected `run.py --dataset medqa_test --modes s105low`
+to be refused because the code was not frozen. After the freeze the run was allowed, so running
+the offline tests twice created `runs/20261208T053343Z_medqa_test_s105low/` and
+`runs/20261208T053401Z_medqa_test_s105low/`. Both were served entirely from the call cache: 0 real
+API calls, Rs 0, the same 134/150 answers as the original run. They are kept as found, not
+deleted. Fixes: the test now asks for a `--threshold` override, which `run.py` refuses whether or
+not the code is frozen, so the suite can never start a paid run; `scripts/evaluate.py` uses the
+first complete run per (dataset, mode), i.e. the original `20261207T214327Z_medqa_test_s105low`.
+All evaluation numbers are unchanged (checked). `tests/` is not part of the frozen files.
+*Found and fixed by Claude.*
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only

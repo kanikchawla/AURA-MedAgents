@@ -7,8 +7,8 @@ Writes (regenerated from the logs on every call, deterministic):
   results/results_table.md  main table, McNemar tests, translation control, subject split
   results/figures/*.png     accuracy with 95% CI, accuracy vs cost, escalation breakdown, dental split
 
-Run selection: for each (test dataset, mode) the latest COMPLETE, non-mock run whose code hash
-equals the frozen hash. One derived row: on medmcqa_test_hi2en there is no separate s105low run,
+Run selection: for each (test dataset, mode) the FIRST complete, non-mock run whose code hash
+equals the frozen hash (later complete runs of the same pair are duplicates, see D23). One derived row: on medmcqa_test_hi2en there is no separate s105low run,
 so "s105low (stage 1)" is read from the stage-1 call of the adaptive run (same model, prompt and
 settings as the s105low baseline); it is marked derived.
 Statistics: Wilson 95% interval for accuracy; exact two-sided McNemar test (binomial on the
@@ -70,7 +70,7 @@ def select_runs() -> dict[tuple[str, str], Path]:
         s = d / "summary.json"
         if not s.exists() or not json.loads(s.read_text()).get("complete"):
             continue
-        chosen[(cfg["dataset"], cfg["mode"])] = d  # sorted by folder name = UTC stamp -> latest wins
+        chosen.setdefault((cfg["dataset"], cfg["mode"]), d)  # sorted by folder name = UTC stamp -> first wins
     return chosen
 
 

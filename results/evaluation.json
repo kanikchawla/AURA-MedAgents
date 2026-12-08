@@ -3,7 +3,7 @@
     "medqa_test:adaptive": "runs/20261207T214327Z_medqa_test_adaptive_t0.92",
     "medqa_test:full_norag": "runs/20261207T214327Z_medqa_test_full_norag_t0.92",
     "medqa_test:s105conv": "runs/20261207T214327Z_medqa_test_s105conv",
-    "medqa_test:s105low": "runs/20261208T053343Z_medqa_test_s105low",
+    "medqa_test:s105low": "runs/20261207T214327Z_medqa_test_s105low",
     "medqa_test:sarvam105": "runs/20261207T214327Z_medqa_test_sarvam105",
     "medmcqa_test_hi2en:adaptive": "runs/20261208T035747Z_medmcqa_test_hi2en_adaptive_t0.92",
     "medmcqa_test_hi2en:full_norag": "runs/20261208T035747Z_medmcqa_test_hi2en_full_norag_t0.92",
@@ -19,7 +19,7 @@
     {
       "dataset": "medqa_test",
       "mode": "s105low",
-      "run": "runs/20261208T053343Z_medqa_test_s105low",
+      "run": "runs/20261207T214327Z_medqa_test_s105low",
       "questions": 150,
       "correct": 134,
       "accuracy_pct": 89.33,

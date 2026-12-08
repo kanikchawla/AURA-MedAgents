@@ -203,8 +203,10 @@ class EndToEndMock(unittest.TestCase):
         self.assertTrue((folder / "threshold_sweep.json").exists())
         r = subprocess.run([py, "scripts/run.py", "--resume", str(folder)], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        r = subprocess.run([py, "scripts/run.py", "--dataset", "medqa_test", "--modes", "s105low",
-                            "--max-spend-rs", "1"], cwd=ROOT, capture_output=True, text=True)
+        # Must be refused whether or not the code is frozen (unfrozen: hash check; frozen: a
+        # --threshold override is refused), so this test can never start a real, paid run.
+        r = subprocess.run([py, "scripts/run.py", "--dataset", "medqa_test", "--modes", "adaptive",
+                            "--threshold", "0.123", "--max-spend-rs", "0.01"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 2)
         self.assertIn("REFUSED", r.stdout)
 
