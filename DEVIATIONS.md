@@ -262,6 +262,24 @@ now reports direct Hindi (tables, McNemar, figures) and compares the three input
 150 questions (original English, Hindi→English, direct Hindi).
 *Decided by: user (2026-12-08); run by Claude.*
 
+### D25 (2026-12-08): Comparison with the earlier architecture, and the new end-semester report
+- **What:** `scripts/compare_old.py` reads the earlier project's per-question logs
+  (`../btp_experiments/btp_code/results/*__s0__shard*.jsonl`, read-only, no API calls). It pairs
+  them with the new MedQA runs by normalised question text and writes `results/old_vs_new.json` and
+  `results/figures/old_vs_new.png`.
+- **Same questions:** the earlier and new MedQA test sets are the same 150 questions. The earlier
+  Sarvam MDAgents and MDAgents + Catfish runs covered only the first 40, so those two comparisons
+  use 40 questions; every other earlier run, and every new run, uses all 150. Finishing the earlier
+  Sarvam runs on the other 110 questions was estimated at about Rs 690 and was not done. The MedMCQA
+  samples share only 5 questions, so Hindi is compared at aggregate level only.
+- **Report:** `report/overleaf/` (`main.tex` + `figs/`, zipped as `report/overleaf.zip`) rewrites
+  the end-semester report around the new architecture, with a short account of the earlier one and
+  the comparison. Every number is copied from `results/evaluation.json` and
+  `results/old_vs_new.json`; earlier-architecture numbers that have no per-question log here
+  (Wilson CIs, Rs per run, Hindi runs) are taken from the earlier report. The report was not
+  compiled locally because no LaTeX installation is available.
+- **Who:** requested by the user; no design or code change to the frozen pipeline.
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only
