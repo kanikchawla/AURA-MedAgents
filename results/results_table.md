@@ -25,6 +25,17 @@
 
 \* derived from the stage-1 call of the adaptive run (no separate run).
 
+## MedMCQA, direct Hindi (150)
+
+| Mode | Correct | Accuracy % [95% CI] | Valid % | Calls/q | Tokens/q | Cost Rs (150 q) | Escalated % | Catfish % | Catfish helped / hurt |
+|---|---|---|---|---|---|---|---|---|---|
+| Sarvam-105B low (stage 1 alone) * | 114/150 | 76.0 [68.6, 82.1] | 100.0 | 1.0 | 1744 | 14.56 | 0.0 | 0.0 | - |
+| Sarvam-105B medium | 106/150 | 70.7 [62.9, 77.4] | 99.3 | 1.0 | 1893 | 15.89 | 0.0 | 0.0 | - |
+| adaptive (escalation + vote) | 115/150 | 76.7 [69.3, 82.7] | 100.0 | 1.57 | 2643 | 21.92 | 28.7 | 0.0 | - |
+| full_norag (+ Catfish) | 115/150 | 76.7 [69.3, 82.7] | 100.0 | 1.75 | 3178 | 26.18 | 28.7 | 17.3 | 1 / 1 |
+
+\* derived from the stage-1 call of the adaptive run (no separate run).
+
 ## MedMCQA, original English (150, control)
 
 | Mode | Correct | Accuracy % [95% CI] | Valid % | Calls/q | Tokens/q | Cost Rs (150 q) | Escalated % | Catfish % | Catfish helped / hurt |
@@ -63,10 +74,21 @@ Cost is standalone: every call the mode needs, including calls reused from the c
 | medmcqa_test_hi2en | rag | adaptive | 1 | 1 | 1.0000 |
 | medmcqa_test_hi2en | full | full_norag | 2 | 3 | 1.0000 |
 | medmcqa_test_hi2en | full_norag | adaptive | 4 | 1 | 0.3750 |
+| medmcqa_test_hi | adaptive | s105low | 4 | 3 | 1.0000 |
+| medmcqa_test_hi | adaptive | sarvam105 | 17 | 8 | 0.1078 |
+| medmcqa_test_hi | full_norag | s105low | 3 | 2 | 1.0000 |
+| medmcqa_test_hi | full_norag | sarvam105 | 17 | 8 | 0.1078 |
+| medmcqa_test_hi | full_norag | adaptive | 1 | 1 | 1.0000 |
 
-## Translation control (same 150 MedMCQA questions, Sarvam-105B medium)
+## Input language (same 150 MedMCQA questions, paired by source question)
 
-Original English right & Hindi→English wrong: 15; the reverse: 7; exact McNemar p = 0.1338.
+| A | B | A right, B wrong | B right, A wrong | p |
+|---|---|---|---|---|
+| medmcqa_test_en:sarvam105 | medmcqa_test_hi2en:sarvam105 | 15 | 7 | 0.1338 |
+| medmcqa_test_en:sarvam105 | medmcqa_test_hi:sarvam105 | 15 | 8 | 0.2100 |
+| medmcqa_test_hi:sarvam105 | medmcqa_test_hi2en:sarvam105 | 14 | 13 | 1.0000 |
+| medmcqa_test_hi:s105low | medmcqa_test_hi2en:s105low | 16 | 8 | 0.1516 |
+| medmcqa_test_hi:full_norag | medmcqa_test_hi2en:full_norag | 14 | 9 | 0.4049 |
 
 ## MedMCQA by subject group
 
@@ -78,6 +100,10 @@ Original English right & Hindi→English wrong: 15; the reverse: 7; exact McNema
 | medmcqa_test_en:sarvam105 | 15/33 | 98/117 |
 | medmcqa_test_hi2en:full | 15/33 | 94/117 |
 | medmcqa_test_hi2en:rag | 15/33 | 92/117 |
+| medmcqa_test_hi:adaptive | 19/33 | 96/117 |
+| medmcqa_test_hi:full_norag | 19/33 | 96/117 |
+| medmcqa_test_hi:sarvam105 | 16/33 | 90/117 |
 | medmcqa_test_hi2en:s105low | 15/33 | 91/117 |
+| medmcqa_test_hi:s105low | 16/33 | 98/117 |
 
-Total spend over all 1491 real API calls (pings, dev and test): Rs 112.19 (provisional prices, config/prices.json).
+Total spend over all 1933 real API calls (pings, dev and test): Rs 157.20 (provisional prices, config/prices.json).

@@ -25,8 +25,10 @@ The headline numbers:
   alone (not significant).
 - **Hindi MedMCQA:** 110/150 (73.3%) for `full_norag`, against 105/150 for Sarvam-105B medium
   (p = 0.30).
+- **Direct Hindi MedMCQA:** 115/150 (76.7%) for `adaptive` and `full_norag`, against 106/150
+  for Sarvam-105B medium (p = 0.11) and 114/150 for stage 1 alone.
 - **RAG:** no gain.
-- **Spend:** Rs 112.19 in total.
+- **Spend:** Rs 157.20 in total.
 
 ## Setup
 

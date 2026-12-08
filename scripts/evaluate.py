@@ -31,7 +31,13 @@ LABEL = {"s105low": "Sarvam-105B low (stage 1 alone)", "sarvam105": "Sarvam-105B
          "s105conv": "Sarvam-105B-conversations", "adaptive": "adaptive (escalation + vote)",
          "full_norag": "full_norag (+ Catfish)", "rag": "rag (adaptive + RAG)", "full": "full (+ Catfish + RAG)"}
 DATASET = {"medqa_test": "MedQA-USMLE, English (150)", "medmcqa_test_hi2en": "MedMCQA, Hindi→English (150)",
+           "medmcqa_test_hi": "MedMCQA, direct Hindi (150)",
            "medmcqa_test_en": "MedMCQA, original English (150, control)"}
+MAIN = ("medqa_test", "medmcqa_test_hi2en", "medmcqa_test_hi")
+
+
+def src_id(qid: str) -> str:
+    return qid.removesuffix("-hi2en").removesuffix("-hi")
 Z = 1.959963984540054
 
 
@@ -121,10 +127,11 @@ def main() -> int:
         rows[key] = read_jsonl(d / "results.jsonl")
         summ[key] = json.loads((d / "summary.json").read_text())
         runs[key] = str(d.relative_to(ROOT))
-    if ("medmcqa_test_hi2en", "adaptive") in rows and ("medmcqa_test_hi2en", "s105low") not in rows:
-        rows[("medmcqa_test_hi2en", "s105low")] = stage1_rows(rows[("medmcqa_test_hi2en", "adaptive")])
-        summ[("medmcqa_test_hi2en", "s105low")] = None
-        runs[("medmcqa_test_hi2en", "s105low")] = "derived: stage 1 of " + runs[("medmcqa_test_hi2en", "adaptive")]
+    for ds in DATASET:
+        if (ds, "adaptive") in rows and (ds, "s105low") not in rows:
+            rows[(ds, "s105low")] = stage1_rows(rows[(ds, "adaptive")])
+            summ[(ds, "s105low")] = None
+            runs[(ds, "s105low")] = "derived: stage 1 of " + runs[(ds, "adaptive")]
 
     table = []
     for ds in DATASET:
@@ -134,18 +141,22 @@ def main() -> int:
                               **metrics(rows[(ds, mode)], summ[(ds, mode)])})
 
     tests = []
-    for ds in ("medqa_test", "medmcqa_test_hi2en"):
+    for ds in MAIN:
         pairs = [(m, s) for m in MULTI for s in SINGLE] + [("rag", "adaptive"), ("full", "full_norag"),
                                                             ("full_norag", "adaptive")]
         for a, b in pairs:
             if (ds, a) in rows and (ds, b) in rows:
                 tests.append({"dataset": ds, "a": a, "b": b, **paired(rows[(ds, a)], rows[(ds, b)])})
 
-    translation = None
-    if ("medmcqa_test_en", "sarvam105") in rows and ("medmcqa_test_hi2en", "sarvam105") in rows:
-        translation = {"a": "sarvam105 original English", "b": "sarvam105 Hindi→English",
-                       **paired(rows[("medmcqa_test_en", "sarvam105")], rows[("medmcqa_test_hi2en", "sarvam105")],
-                                key=lambda i: i.removesuffix("-hi2en"))}
+    translation = []
+    for (da, ma), (db, mb) in [(("medmcqa_test_en", "sarvam105"), ("medmcqa_test_hi2en", "sarvam105")),
+                               (("medmcqa_test_en", "sarvam105"), ("medmcqa_test_hi", "sarvam105")),
+                               (("medmcqa_test_hi", "sarvam105"), ("medmcqa_test_hi2en", "sarvam105")),
+                               (("medmcqa_test_hi", "s105low"), ("medmcqa_test_hi2en", "s105low")),
+                               (("medmcqa_test_hi", "full_norag"), ("medmcqa_test_hi2en", "full_norag"))]:
+        if (da, ma) in rows and (db, mb) in rows:
+            translation.append({"a": f"{da}:{ma}", "b": f"{db}:{mb}",
+                                **paired(rows[(da, ma)], rows[(db, mb)], key=src_id)})
 
     src = {r["question_id"]: r for r in read_jsonl(ROOT / "data" / "medmcqa_test_en.jsonl")}
     subject = {}
@@ -153,7 +164,7 @@ def main() -> int:
         if ds.startswith("medmcqa"):
             g = Counter()
             for r in rr:
-                grp = "dental" if src[r["id"].removesuffix("-hi2en")].get("subject_name") == "Dental" else "other"
+                grp = "dental" if src[src_id(r["id"])].get("subject_name") == "Dental" else "other"
                 g[(grp, "n")] += 1
                 g[(grp, "k")] += r["correct"]
             subject[f"{ds}:{mode}"] = {grp: {"correct": g[(grp, "k")], "questions": g[(grp, "n")]}
@@ -197,11 +208,12 @@ def write_markdown(ev: dict) -> None:
     for t in ev["mcnemar"]:
         L.append(f"| {t['dataset']} | {t['a']} | {t['b']} | {t['a_right_b_wrong']} | {t['b_right_a_wrong']} "
                  f"| {fmt_p(t['p_exact_mcnemar'])} |")
-    tc = ev["translation_control"]
-    if tc:
-        L += ["", "## Translation control (same 150 MedMCQA questions, Sarvam-105B medium)", "",
-              f"Original English right & Hindi→English wrong: {tc['a_right_b_wrong']}; the reverse: "
-              f"{tc['b_right_a_wrong']}; exact McNemar p = {fmt_p(tc['p_exact_mcnemar'])}."]
+    if ev["translation_control"]:
+        L += ["", "## Input language (same 150 MedMCQA questions, paired by source question)", "",
+              "| A | B | A right, B wrong | B right, A wrong | p |", "|---|---|---|---|---|"]
+        for t in ev["translation_control"]:
+            L.append(f"| {t['a']} | {t['b']} | {t['a_right_b_wrong']} | {t['b_right_a_wrong']} "
+                     f"| {fmt_p(t['p_exact_mcnemar'])} |")
     L += ["", "## MedMCQA by subject group", "", "| Run | Dental | Other |", "|---|---|---|"]
     for k, v in ev["subject_split"].items():
         L.append(f"| {k} | {v['dental']['correct']}/{v['dental']['questions']} | {v['other']['correct']}/{v['other']['questions']} |")
@@ -229,8 +241,8 @@ def figures(ev: dict) -> None:
         ax.tick_params(length=0)
 
     # 1. Accuracy with 95% CI
-    panels = [("medqa_test", None), ("medmcqa_test_hi2en", "medmcqa_test_en")]
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), sharex=True)
+    panels = [("medqa_test", None), ("medmcqa_test_hi2en", "medmcqa_test_en"), ("medmcqa_test_hi", None)]
+    fig, axes = plt.subplots(1, 3, figsize=(17, 4.8), sharex=True)
     for ax, (ds, ctrl) in zip(axes, panels):
         rows = [t for t in T if t["dataset"] == ds] + [t for t in T if ctrl and t["dataset"] == ctrl]
         for i, t in enumerate(rows[::-1]):
@@ -254,8 +266,8 @@ def figures(ev: dict) -> None:
     plt.close(fig)
 
     # 2. Accuracy vs cost (near-identical points share one label)
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), sharey=True)
-    for ax, ds in zip(axes, ("medqa_test", "medmcqa_test_hi2en")):
+    fig, axes = plt.subplots(1, 3, figsize=(16, 4.4), sharey=True)
+    for ax, ds in zip(axes, MAIN):
         pts = sorted((t for t in T if t["dataset"] == ds), key=lambda t: t["cost_rs_standalone"])
         clusters: list[list[dict]] = []
         for t in pts:
@@ -284,10 +296,10 @@ def figures(ev: dict) -> None:
     plt.close(fig)
 
     # 3. Where questions end in full_norag
-    fig, ax = plt.subplots(figsize=(9, 2.6))
+    fig, ax = plt.subplots(figsize=(9, 3.2))
     segs = [("Stage 1 confident (no escalation)", BLUE), ("Escalated, all 3 agree", AQUA),
             ("Escalated, disagree / failed → Catfish", ORANGE)]
-    dss = [ds for ds in ("medmcqa_test_hi2en", "medqa_test") if any(t["dataset"] == ds and t["mode"] == "full_norag" for t in T)]
+    dss = [ds for ds in ("medmcqa_test_hi", "medmcqa_test_hi2en", "medqa_test") if any(t["dataset"] == ds and t["mode"] == "full_norag" for t in T)]
     for i, ds in enumerate(dss):
         t = next(t for t in T if t["dataset"] == ds and t["mode"] == "full_norag")
         n, ag = t["questions"], t.get("agreement") or {}
@@ -308,11 +320,12 @@ def figures(ev: dict) -> None:
     plt.close(fig)
 
     # 4. MedMCQA dental vs other
-    keys = [("medmcqa_test_en:sarvam105", "Sarvam-105B medium, original English", GRAY),
-            ("medmcqa_test_hi2en:sarvam105", "Sarvam-105B medium, Hindi→English", BLUE),
-            ("medmcqa_test_hi2en:full_norag", "full_norag, Hindi→English", ORANGE)]
+    keys = [("medmcqa_test_en:sarvam105", "105B medium, original English", GRAY),
+            ("medmcqa_test_hi2en:sarvam105", "105B medium, Hindi→English", BLUE),
+            ("medmcqa_test_hi:sarvam105", "105B medium, direct Hindi", AQUA),
+            ("medmcqa_test_hi:full_norag", "full_norag, direct Hindi", ORANGE)]
     keys = [k for k in keys if k[0] in ev["subject_split"]]
-    fig, ax = plt.subplots(figsize=(9, 3.2))
+    fig, ax = plt.subplots(figsize=(9, 3.8))
     for gi, grp in enumerate(("other", "dental")):
         for j, (k, lab, col) in enumerate(keys):
             v = ev["subject_split"][k][grp]
@@ -326,7 +339,7 @@ def figures(ev: dict) -> None:
     ax.set_xlabel("Accuracy % on MedMCQA test")
     style(ax)
     ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c, label=l) for _, l, c in keys], loc="upper center",
-              bbox_to_anchor=(0.5, -0.25), ncol=3, frameon=False, fontsize=8.5)
+              bbox_to_anchor=(0.5, -0.25), ncol=2, frameon=False, fontsize=8.5)
     fig.tight_layout()
     fig.savefig(figdir / "medmcqa_subject_split.png", dpi=200, bbox_inches="tight")
     plt.close(fig)

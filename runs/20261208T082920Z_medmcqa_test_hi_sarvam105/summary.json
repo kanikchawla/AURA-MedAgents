@@ -1,0 +1,43 @@
+{
+  "mode": "sarvam105",
+  "questions": 150,
+  "correct": 106,
+  "accuracy_pct": 70.67,
+  "final_valid_pct": 99.33,
+  "final_unparsed": 1,
+  "agent_calls": 150,
+  "agent_replies_unparsed": 1,
+  "parse_methods": {
+    "json": 149,
+    "unparsed": 1
+  },
+  "finish_reasons": {
+    "stop": 149,
+    "length": 1
+  },
+  "empty_replies": 1,
+  "length_cutoffs": 1,
+  "failed_calls": 0,
+  "calls_per_question": 1.0,
+  "tokens_per_question": 1893.1,
+  "reasoning_tokens_per_question": 1664.6,
+  "calls_missing_usage": 0,
+  "cost_rs_standalone": 15.8928,
+  "cost_rs_new_this_run": 15.8928,
+  "real_calls_this_run": 150,
+  "cache_hits": 0,
+  "model_seconds_per_question": 8.46,
+  "escalations": 0,
+  "escalation_rate_pct": 0.0,
+  "escalation_reasons": {},
+  "agreement": {},
+  "catfish_runs": 0,
+  "catfish_rate_pct": 0.0,
+  "catfish_invalid": 0,
+  "catfish_helped": 0,
+  "catfish_hurt": 0,
+  "run_folder": "runs/20261208T082920Z_medmcqa_test_hi_sarvam105",
+  "complete": true,
+  "spent_rs_this_invocation": 15.8928,
+  "spent_rs_all_time": 131.0167
+}

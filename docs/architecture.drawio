@@ -1,0 +1,111 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="aura-medagents" name="AURA-MedAgents architecture">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="q" value="&lt;b&gt;MCQ question&lt;/b&gt;&lt;br&gt;English / Hindi→English / Hindi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="300" y="20" width="240" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="s1" value="&lt;b&gt;Stage 1: Sarvam-105B (low effort)&lt;/b&gt;&lt;br&gt;Independent clinical assessment&lt;br&gt;→ answer + confidence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="280" y="110" width="280" height="70" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="d1" value="Confidence ≥ 0.92&lt;br&gt;and reply valid?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="320" y="220" width="200" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="a" value="&lt;b&gt;Agent A: Sarvam-105B (medium effort)&lt;/b&gt;&lt;br&gt;Differential-diagnosis specialist" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="120" y="380" width="260" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="b" value="&lt;b&gt;Agent B: sarvam-105b-conversations&lt;/b&gt;&lt;br&gt;Evidence &amp;amp; guideline reviewer&lt;br&gt;(gets passages in rag / full)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="460" y="380" width="260" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="bm25" value="&lt;b&gt;BM25 retriever (top 3)&lt;/b&gt;&lt;br&gt;query = question stem&lt;br&gt;&lt;i&gt;rag / full modes only&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="800" y="380" width="200" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="corpus" value="&lt;b&gt;MedRAG Textbooks&lt;/b&gt;&lt;br&gt;18 books, 125,847 passages" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#ffe6cc;strokeColor=#d79b00;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="810" y="510" width="180" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="vote" value="&lt;b&gt;Majority vote (Stage 1 + A + B)&lt;/b&gt;&lt;br&gt;Ties: A &amp;gt; Stage 1 &amp;gt; B" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="300" y="520" width="240" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="d2" value="All 3 agree?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="330" y="620" width="180" height="90" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cat" value="&lt;b&gt;Selective Catfish: Sarvam-105B (medium)&lt;/b&gt;&lt;br&gt;Critiques all answers, picks final&lt;br&gt;&lt;i&gt;full_norag / full modes&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="600" y="625" width="270" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="final" value="&lt;b&gt;Final output&lt;/b&gt;&lt;br&gt;answer, confidence, explanation, evidence IDs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="270" y="790" width="300" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="legend" value="&lt;b&gt;Modes&lt;/b&gt;&lt;br&gt;adaptive = Stage 1 → escalation → vote&lt;br&gt;full_norag = adaptive + Selective Catfish&lt;br&gt;rag = adaptive + BM25 passages to Agent B&lt;br&gt;full = full_norag + passages to Agent B and Catfish&lt;br&gt;&lt;i&gt;Dashed = RAG components&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#ffffff;strokeColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="680" y="20" width="320" height="110" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="q" target="s1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="s1" target="d1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="No / invalid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="d1" target="a">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="420" y="350"/><mxPoint x="250" y="350"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="d1" target="b">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="420" y="350"/><mxPoint x="590" y="350"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="Yes: Stage 1 answer is final" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="d1" target="final">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="60" y="270"/><mxPoint x="60" y="820"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="a" target="vote">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="b" target="vote">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="vote" target="d2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="Yes: vote is final" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="d2" target="final">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="No / agent failed" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="d2" target="cat">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="cat" target="final">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="735" y="820"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;strokeColor=#d79b00;" edge="1" parent="1" source="corpus" target="bm25">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e13" value="top-3 passages" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;strokeColor=#d79b00;" edge="1" parent="1" source="bm25" target="b">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e14" value="full only" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;strokeColor=#d79b00;" edge="1" parent="1" source="bm25" target="cat">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1030" y="420"/><mxPoint x="1030" y="665"/></Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -250,6 +250,18 @@ first complete run per (dataset, mode), i.e. the original `20261207T214327Z_medq
 All evaluation numbers are unchanged (checked). `tests/` is not part of the frozen files.
 *Found and fixed by Claude.*
 
+### D24 (2026-12-08): Direct-Hindi evaluation added
+The Hindi results so far used back-translated input (`medmcqa_*_hi2en`), so the model never read
+Hindi. On the user's request the IndicTrans2 Hindi text (`medmcqa_*_hi`, built in D21) was run
+directly, with the frozen code and threshold (no code change; the prompt instructions stay
+English). Dev pilot first (`sarvam105`, 30 questions): 20/30, 30/30 replies parsed as JSON,
+Rs 2.93. Test (user-approved, cap Rs 60, `runs/20261208T082920Z_medmcqa_test_hi_*`):
+`sarvam105` 106/150, `adaptive` 115/150, `full_norag` 115/150; stage 1 alone (derived) 114/150;
+escalation 28.7%; Catfish 26 runs, helped 1, hurt 1; new spend Rs 42.07. `scripts/evaluate.py`
+now reports direct Hindi (tables, McNemar, figures) and compares the three input forms of the same
+150 questions (original English, Hindi→English, direct Hindi).
+*Decided by: user (2026-12-08); run by Claude.*
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only
