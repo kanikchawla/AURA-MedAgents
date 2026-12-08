@@ -222,6 +222,11 @@ The RAG code (BM25 k1=1.5, b=0.75, top 3, query = question stem; passages go to 
 `rag`/`full` run records `docs_sha256`. Local check: index build about 5 s, about 0.2-2.6 s per
 query, about 1 GB RAM. Order: dev pilot of `rag` and `full` first, test runs only after approval.
 These runs are reported as a separate, post-freeze experiment.
+Dev pilot (2026-12-08, threshold 1.01, `runs/20261208T050859Z_medqa_dev_{rag,full}_t1.01/`):
+`rag` 26/30 and `full` 27/30, against 26/30 for their no-RAG twins (`adaptive`, `full_norag`);
+paired: `rag` 0 wins / 0 losses, `full` 1 win / 0 losses. Agent B was right on 20/30 with
+passages vs 21/30 without. All 30 questions retrieved 3 passages, but Agent B and Catfish cited
+none of them (`evidence_ids` empty in every reply). New spend Rs 1.86.
 *Decided by: user (corpus choice, 2026-12-08); build and check by Claude.*
 
 ## Open issues (Stop 1, 2026-12-07)
