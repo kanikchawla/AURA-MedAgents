@@ -1,0 +1,24 @@
+full 128/150 pred=C gold=A esc=True catfish=True
+full 129/150 pred=B gold=B esc=True catfish=False
+full 130/150 pred=C gold=C esc=False catfish=False
+full 131/150 pred=A gold=A esc=True catfish=False
+full 132/150 pred=C gold=D esc=True catfish=True
+full 133/150 pred=D gold=D esc=False catfish=False
+full 134/150 pred=A gold=A esc=False catfish=False
+full 135/150 pred=B gold=C esc=False catfish=False
+full 136/150 pred=A gold=A esc=True catfish=True
+full 137/150 pred=A gold=A esc=False catfish=False
+full 138/150 pred=D gold=B esc=True catfish=True
+full 139/150 pred=C gold=C esc=False catfish=False
+full 140/150 pred=C gold=C esc=True catfish=False
+full 141/150 pred=B gold=B esc=True catfish=False
+full 142/150 pred=B gold=B esc=False catfish=False
+full 143/150 pred=B gold=B esc=False catfish=False
+full 144/150 pred=C gold=B esc=False catfish=False
+full 145/150 pred=B gold=B esc=False catfish=False
+full 146/150 pred=C gold=B esc=True catfish=True
+full 147/150 pred=B gold=A esc=True catfish=False
+full 148/150 pred=C gold=C esc=False catfish=False
+full 149/150 pred=A gold=A esc=True catfish=True
+full 150/150 pred=B gold=B esc=True catfish=True
+{"mode": "full", "questions": 150, "correct": 109, "accuracy_pct": 72.67, "final_valid_pct": 100.0, "final_unparsed": 0, "agent_calls": 322, "agent_replies_unparsed": 2, "parse_methods": {"json": 320, "unparsed": 2}, "finish_reasons": {"stop": 320, "length": 2}, "empty_replies": 2, "length_cutoffs": 2, "failed_calls": 0, "calls_per_question": 2.147, "tokens_per_question": 3870.4, "reasoning_tokens_per_question": 2905.9, "calls_missing_usage": 0, "cost_rs_standalone": 29.3784, "cost_rs_new_this_run": 5.218, "real_calls_this_run": 34, "cache_hits": 288, "model_seconds_per_question": 15.32, "escalations": 69, "escalation_rate_pct": 46.0, "escalation_reasons": {"low_confidence": 68, "initial_invalid": 1}, "agreement": {"all_agree": 35, "disagree": 33, "agent_failed": 1}, "catfish_runs": 34, "catfish_rate_pct": 22.67, "catfish_invalid": 0, "catfish_helped": 3, "catfish_hurt": 1, "run_folder": "runs/20261208T051857Z_medmcqa_test_hi2en_full_t0.92", "complete": true, "spent_rs_this_invocation": 0.9142, "spent_rs_all_time": 112.1895}

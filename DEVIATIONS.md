@@ -227,6 +227,15 @@ Dev pilot (2026-12-08, threshold 1.01, `runs/20261208T050859Z_medqa_dev_{rag,ful
 paired: `rag` 0 wins / 0 losses, `full` 1 win / 0 losses. Agent B was right on 20/30 with
 passages vs 21/30 without. All 30 questions retrieved 3 passages, but Agent B and Catfish cited
 none of them (`evidence_ids` empty in every reply). New spend Rs 1.86.
+Test runs (user-approved 2026-12-08, frozen code, threshold 0.92, corpus fc1c149c), paired against
+their no-RAG twins on the same questions:
+`medqa_test` `rag` 135/150 vs `adaptive` 135 (0 wins / 0 losses); `full` 135/150 vs
+`full_norag` 135 (0 / 0). `medmcqa_test_hi2en` `rag` 107/150 vs 107 (1 / 1); `full` 109/150 vs
+110 (2 / 3). Agent B on escalated questions: English 13/31 with passages vs 12/31 without; Hindi
+25/69 vs 30/69. Agent B cited no passage in any test reply; final answers citing a passage: English
+0 (`rag`) and 1 (`full`), Hindi 1 and 10, all from Catfish. The Hindi `full` run stopped at the Rs 6
+cap at 127/150 and was finished with `--resume` (Rs 2 cap, user-approved) in the same folder.
+RAG test spend Rs 9.95.
 *Decided by: user (corpus choice, 2026-12-08); build and check by Claude.*
 
 ## Open issues (Stop 1, 2026-12-07)
