@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AURA-MedAgents explained from the beginning</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  :root { --navy:#0B2A3C; --teal:#0E6B73; --tealL:#E3F1F2; --saff:#E8832A; --saffL:#FDEEE0; --slate:#9AA5AB; --slateL:#EEF1F3; --ink:#1B2830; --muted:#5E6E76; }
+  * { box-sizing: border-box; }
+  body { font-family: Calibri, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); font-size: 11.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { font-family: Cambria, Georgia, serif; color: var(--navy); line-height: 1.2; }
+  h1 { font-size: 30pt; margin: 0 0 6pt; }
+  h2 { font-size: 19pt; margin: 0 0 10pt; padding-top: 2pt; break-before: page; }
+  h2 .num { color: var(--saff); margin-right: 8pt; }
+  h3 { font-size: 13.5pt; margin: 16pt 0 6pt; color: var(--teal); }
+  p { margin: 0 0 8pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 20pt; }
+  li { margin-bottom: 3pt; }
+  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: center; }
+  .cover .kicker { color: var(--saff); font-weight: bold; letter-spacing: 1pt; font-size: 11pt; }
+  .cover .sub { font-family: Cambria, Georgia, serif; font-size: 16pt; color: var(--teal); margin-bottom: 24pt; }
+  .cover .meta { color: var(--muted); font-size: 11pt; }
+  .box { border-radius: 6pt; padding: 10pt 13pt; margin: 8pt 0 12pt; break-inside: avoid; }
+  .simple { background: var(--tealL); }
+  .simple::before { content: "In simple words"; display: block; font-weight: bold; color: var(--teal); margin-bottom: 3pt; }
+  .warn { background: var(--saffL); }
+  .warn::before { content: "Watch out"; display: block; font-weight: bold; color: #B4581A; margin-bottom: 3pt; }
+  .key { background: var(--slateL); }
+  .key::before { content: "Key numbers"; display: block; font-weight: bold; color: var(--navy); margin-bottom: 3pt; }
+  .todo { background: var(--saffL); }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 12pt; font-size: 10.5pt; break-inside: avoid; }
+  th { background: var(--teal); color: white; text-align: left; padding: 5pt 7pt; font-weight: bold; }
+  td { padding: 4.5pt 7pt; border-bottom: 1px solid #D9E0E3; vertical-align: top; }
+  tr:nth-child(even) td { background: #F6F8F9; }
+  td.n, th.n { text-align: right; }
+  tr.hl td { background: var(--saffL) !important; font-weight: bold; }
+  figure { margin: 8pt 0 12pt; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 9.5pt; color: var(--muted); margin-top: 4pt; }
+  .toc ol { padding-left: 18pt; }
+  .toc li { margin-bottom: 4pt; }
+  .tag { display: inline-block; background: var(--teal); color: white; border-radius: 3pt; padding: 0 5pt; font-size: 9.5pt; font-weight: bold; }
+  .tag.s { background: var(--saff); }
+  .tag.g { background: var(--slate); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .card { background: var(--slateL); border-radius: 6pt; padding: 9pt 11pt; break-inside: avoid; }
+  .card h4 { margin: 0 0 4pt; font-size: 11.5pt; color: var(--navy); }
+  code { font-family: Menlo, Consolas, monospace; font-size: 9.5pt; background: var(--slateL); padding: 0 3pt; border-radius: 2pt; }
+  .qa p.q { font-weight: bold; color: var(--navy); margin-bottom: 2pt; }
+  .qa p.a { margin-bottom: 9pt; }
+  .check li { list-style: none; position: relative; }
+  .check li::before { content: "\2610"; position: absolute; left: -16pt; color: var(--saff); }
+</style>
+</head>
+<body>
+
+<!-- ================================================================== COVER -->
+<section class="cover">
+  <div class="kicker">B.TECH PROJECT · PLAIN-LANGUAGE GUIDE</div>
+  <h1>AURA-MedAgents, explained from the beginning</h1>
+  <div class="sub">What we built, why, how we tested it, what we found, what is weak, and what to fix before submission</div>
+  <p>This guide assumes you know nothing about the project. Read it from start to end once; after that, use the
+  table of contents to jump to a topic. Every number here comes from the project's result files
+  (<code>results/evaluation.json</code> and <code>results/old_vs_new.json</code>), the same source as the report.</p>
+  <p class="meta">Kanik Chawla · Shubham · Vaibhav Kumar Rajput<br>Supervisor: Prof M.P.S Bhatia · Department of CSE, NSUT · December 2026</p>
+</section>
+
+<!-- ================================================================== TOC -->
+<section class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li>The whole project on one page</li>
+    <li>Background from zero: the words you need</li>
+    <li>The base paper: MAC (Chen et al., 2025)</li>
+    <li>Phase 1: our earlier architecture, and why it failed</li>
+    <li>Phase 2: AURA-MedAgents, the new architecture</li>
+    <li>How we tested it fairly</li>
+    <li>Results, one question at a time</li>
+    <li>Old vs new architecture</li>
+    <li>What is in the report, and what we added</li>
+    <li>What is in the presentation</li>
+    <li>Limitations, explained honestly</li>
+    <li>What should be changed or done before submission</li>
+    <li>Likely viva questions and short answers</li>
+    <li>Glossary</li>
+    <li>Where everything is stored</li>
+  </ol>
+</section>
+
+<!-- ================================================================== 1 -->
+<h2><span class="num">1</span>The whole project on one page</h2>
+<p><b>The question.</b> Can a <i>team</i> of AI "doctors" answer medical exam questions better than one AI, when the AI
+is an <b>Indian</b> language model and the questions can be in <b>Hindi</b>?</p>
+<p><b>Why it matters.</b> Research papers (including our base paper, MAC) report that a team of AI doctors that
+discusses a case beats a single AI. But they used American models (GPT-4) and English only. Nobody had checked
+this for Indian models and Indian languages.</p>
+<p><b>What we did, in two phases.</b></p>
+<ol>
+  <li><b>Phase 1 (earlier architecture):</b> we took an existing multi-agent system (MDAgents), added a
+  "devil's advocate" agent (Catfish) and a Hindi translation step, and ran it with Sarvam-105B (Indian) and
+  Claude Haiku 5.5 (Western). It was <b>worse</b> than simply asking one AI once, and 20 to 300 times more
+  expensive.</li>
+  <li><b>Phase 2 (new architecture, AURA-MedAgents):</b> we designed a new system from scratch using what Phase 1
+  taught us. One AI answers first and says how confident it is. Only if it is unsure (confidence below 0.92) do
+  two more AI doctors give their own answers, and a vote decides. A referee ("Selective Catfish") steps in only if
+  they disagree. One of the doctors can also read pages from medical textbooks (RAG).</li>
+</ol>
+<div class="box key">
+<ul>
+  <li><b>English (MedQA, 150 questions):</b> new system 90.0% correct; best single AI 89.3%. Not a statistically
+  significant difference, but never worse, and it always gave an answer.</li>
+  <li><b>Hindi (MedMCQA, 150 questions):</b> 76.7% when the AI reads the Hindi directly (vs 70.7% for one
+  medium-effort AI, p = 0.11); 73.3% when Hindi is first translated back to English (vs 70.0%, p = 0.30).</li>
+  <li><b>New vs old on the same English questions:</b> the new system is clearly better than the old full system:
+  135 vs 124 correct (p = 0.027) and 39 vs 26 out of 40 (p = 0.001), using 20 to 100 times fewer tokens.</li>
+  <li><b>Textbook retrieval (RAG) did not help.</b></li>
+  <li><b>Total money spent on the new system:</b> Rs 157.20 for 1,933 AI calls (budget cap Rs 1,000).</li>
+</ul>
+</div>
+<div class="box simple">We built a cheap "ask one doctor, call a team only when unsure" system. It is as good as or a
+little better than one AI alone, much better and much cheaper than our first design, and works well in Hindi. Its
+gains over one AI are too small to be proven with only 150 questions per test.</div>
+
+<!-- ================================================================== 2 -->
+<h2><span class="num">2</span>Background from zero: the words you need</h2>
+
+<h3>Large Language Model (LLM)</h3>
+<p>A computer program trained on huge amounts of text that can read a question and write an answer, like ChatGPT.
+We give it a medical question with four options (A, B, C, D) and ask it to pick one.</p>
+
+<h3>Reasoning models and "reasoning effort"</h3>
+<p>Newer LLMs "think" privately before answering: they write hidden reasoning steps and then the final answer.
+Sarvam-105B lets us choose how much it thinks: <b>low</b> effort (quick, cheaper) or <b>medium</b> effort (longer
+thinking, a bit more expensive). These hidden steps still cost money because they are counted as tokens.</p>
+
+<h3>Tokens and cost</h3>
+<p>LLMs are paid per <b>token</b> (roughly a piece of a word). Every question we send and every answer we get back
+is counted. We used Rs 15 per million input tokens and Rs 60 per million output tokens for Sarvam. One question to
+one Sarvam-105B call uses about 1,700–1,800 tokens, i.e. about 9 paise (Rs 13.81 for 150 MedQA questions).</p>
+
+<h3>Multi-agent system</h3>
+<p>Instead of one LLM, several copies or versions of LLMs act as different "agents" (for example, different
+doctors with different roles). Their answers are combined, by discussion, voting or a referee.</p>
+
+<h3>Indian LLMs: Sarvam</h3>
+<p>Sarvam AI is an Indian company. Its API gave us <code>sarvam-105b</code> (a large reasoning model, low or medium
+effort) and <code>sarvam-105b-conversations</code> (a version that answers directly without hidden reasoning,
+cheaper and weaker). We planned to use Sarvam-30B and Krutrim, but Sarvam-30B was switched off by Sarvam and Krutrim
+was not available to us, so every agent is a Sarvam model.</p>
+
+<h3>The test questions (benchmarks)</h3>
+<ul>
+  <li><b>MedQA-USMLE:</b> US medical licensing exam questions in English, four options. We used 150 test questions
+  and 30 separate "development" questions.</li>
+  <li><b>MedMCQA:</b> Indian medical entrance exam questions (AIIMS / NEET-PG). We used 150 test questions and 30
+  development questions.</li>
+</ul>
+
+<h3>Hindi versions: translation with IndicTrans2</h3>
+<p>There is no big Hindi medical exam dataset, so we <b>machine-translated</b> the MedMCQA questions into Hindi with
+IndicTrans2, a free translation model from AI4Bharat (IIT Madras), run on our laptop. That gives three versions of
+the same 150 questions:</p>
+<table>
+<tr><th>Version</th><th>What the AI reads</th><th>Why we test it</th></tr>
+<tr><td>Original English</td><td>The real English question</td><td>Control: the best case</td></tr>
+<tr><td>Direct Hindi</td><td>The Hindi translation</td><td>How a Hindi-speaking patient or doctor would ask</td></tr>
+<tr><td>Hindi→English</td><td>The Hindi translated back into English</td><td>What a "translate first, then reason in English" system would see</td></tr>
+</table>
+<p>"Round-trip chrF++" (68.65 here) is a score of how close the back-translated English is to the original. Higher
+is better; it tells us translation loses some meaning.</p>
+
+<h3>RAG (Retrieval-Augmented Generation)</h3>
+<p>Before answering, the AI is given a few relevant pages from a library. We used <b>MedRAG Textbooks</b>: 18 standard
+medical textbooks split into 125,847 short passages. A search method called <b>BM25</b> (keyword matching, like a
+simple search engine) picks the 3 most relevant passages for each question.</p>
+
+<h3>Accuracy, confidence intervals and p-values</h3>
+<ul>
+  <li><b>Accuracy:</b> percentage of questions answered correctly.</li>
+  <li><b>95% confidence interval (Wilson):</b> the range where the "true" accuracy probably lies. With 150 questions
+  the range is about ±5–7 points, e.g. 90.0% [84.2, 93.8].</li>
+  <li><b>McNemar test and p-value:</b> we compare two systems on the <i>same</i> questions and count questions only
+  system A got right ("wins") and only system B got right ("losses"). The p-value says how likely such a difference
+  is by pure chance. Below 0.05 is called "statistically significant". Above 0.05 means "we cannot tell", not "no
+  difference".</li>
+</ul>
+<div class="box simple">Think of p = 0.30 as "a 30% chance this gap appeared by luck"; too high to claim a real gain.
+p = 0.027 means under 3%, small enough to claim a real difference.</div>
+
+<!-- ================================================================== 3 -->
+<h2><span class="num">3</span>The base paper: MAC (Chen et al., 2025)</h2>
+<p><b>Paper:</b> X. Chen, H. Yi, M. You, W. Liu, L. Wang, H. Li, X. Zhang, Y. Guo, L. Fan, G. Chen, Q. Lao, W. Fu,
+K. Li and J. Li, "Enhancing diagnostic capability with multi-agents conversational large language models",
+<i>npj Digital Medicine</i>, vol. 8, art. 159, 2025.</p>
+<h3>What MAC does</h3>
+<ul>
+  <li>An <b>admin agent</b> presents a patient case.</li>
+  <li>Several <b>doctor agents</b> (best: 4) discuss the case.</li>
+  <li>A <b>supervisor agent</b> moderates and stops the discussion when they agree (up to 13 rounds).</li>
+</ul>
+<h3>What it found</h3>
+<p>On 302 rare-disease cases, GPT-4 alone named the right diagnosis 19.65% of the time; the MAC team with GPT-4 did
+34.11%. Removing the supervisor hurt. More rounds cost more tokens without helping.</p>
+<h3>What it did not test (our gap)</h3>
+<ul>
+  <li>Only American, non-reasoning models (GPT-3.5, GPT-4).</li>
+  <li>Only English.</li>
+  <li>Every case uses the full team, which is expensive.</li>
+  <li>It did not check whether a team still helps when the single model is a modern "thinking" model.</li>
+</ul>
+<div class="box simple">MAC says "a team of AI doctors beats one AI doctor". We ask: is that still true with an Indian
+AI, in Hindi, with today's thinking models, and can it be made cheap?</div>
+<p>Other papers we build on: <b>MDAgents</b> (decides how big a team each question needs), <b>Catfish Agent</b>
+(adds a devil's advocate because AI teams agree too quickly, "silent agreement"), <b>TeamMedAgents</b>,
+<b>MedAgents</b>, <b>Self-Consistency</b> (ask one model several times and vote), <b>MedRAG</b>, <b>IndicTrans2</b>,
+<b>MILU</b> and <b>Indic-QA</b>.</p>
+
+<!-- ================================================================== 4 -->
+<h2><span class="num">4</span>Phase 1: our earlier architecture, and why it failed</h2>
+<figure><img src="figs/old_architecture.jpg" style="max-height:105mm"><figcaption>The earlier architecture (from the
+mid-semester / first end-semester draft).</figcaption></figure>
+<h3>How it worked</h3>
+<ol>
+  <li><b>Translation layer:</b> a Hindi question was either given directly to the AI, or translated to English
+  first with IndicTrans2.</li>
+  <li><b>Moderator:</b> rated each question easy, medium or hard.</li>
+  <li><b>Easy:</b> one AI doctor answered. <b>Medium:</b> a team of 3 recruited experts debated for up to 3 rounds
+  of 3 turns. <b>Hard:</b> several specialist sub-teams wrote reports.</li>
+  <li><b>Catfish:</b> a critic inside the debate and at the final step, always switched on.</li>
+  <li>Answers were free text ("Answer: B"), read by a simple text parser.</li>
+</ol>
+<h3>What happened</h3>
+<table>
+<tr><th>System (English MedQA)</th><th class="n">Questions</th><th class="n">Accuracy</th><th class="n">Tokens / question</th></tr>
+<tr><td>Sarvam-105B, one call (zero-shot)</td><td class="n">150</td><td class="n">88.7%</td><td class="n">1,278</td></tr>
+<tr><td>Sarvam-105B, MDAgents team</td><td class="n">40</td><td class="n">82.5%</td><td class="n">60,858</td></tr>
+<tr><td>Sarvam-105B, MDAgents + Catfish</td><td class="n">40</td><td class="n">65.0%</td><td class="n">139,420</td></tr>
+<tr><td>Claude Haiku 5.5, one call</td><td class="n">150</td><td class="n">86.7%</td><td class="n">952</td></tr>
+<tr><td>Claude Haiku 5.5, MDAgents team</td><td class="n">150</td><td class="n">84.0%</td><td class="n">28,088</td></tr>
+<tr><td>Claude Haiku 5.5, MDAgents + Catfish</td><td class="n">150</td><td class="n">82.7%</td><td class="n">291,800</td></tr>
+</table>
+<p>The Sarvam team runs were stopped after the first 40 questions because each question cost Rs 2–4. On those 40
+questions, Sarvam alone scored 95.0%.</p>
+<h3>Why it failed (the five lessons)</h3>
+<ol>
+  <li><b>Teams did not beat one call.</b> Modern models already "think" inside one answer, so a long outside
+  discussion adds little.</li>
+  <li><b>Cost exploded:</b> 20–300 times the tokens of one call.</li>
+  <li><b>Fragile output:</b> the MDAgents code crashed when the AI wrote a line in an unexpected format (up to 6 of
+  40 questions lost), and in Hindi Sarvam wrote answer labels in Hindi script, so 22 of 150 answers could not be
+  read.</li>
+  <li><b>The always-on critic broke right answers</b> about as often as it fixed wrong ones. (It did reduce "silent
+  agreement" from 59.5% to 22.9% of debates, but that did not improve accuracy.)</li>
+  <li><b>Most questions were easy</b>, so the expensive team was rarely needed anyway.</li>
+</ol>
+
+<!-- ================================================================== 5 -->
+<h2><span class="num">5</span>Phase 2: AURA-MedAgents, the new architecture</h2>
+<p>Each lesson became a design rule: <b>one cheap doctor first</b>; <b>a team only when that doctor is unsure</b>;
+<b>short independent opinions</b> instead of long debates; <b>strict JSON answers</b>; <b>a critic only when the
+team disagrees</b>.</p>
+
+<figure>
+<svg viewBox="0 0 760 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Arial, sans-serif" font-size="12">
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0E6B73"/></marker></defs>
+  <g stroke="#0E6B73" stroke-width="1.8" fill="none" marker-end="url(#ar)">
+    <line x1="105" y1="175" x2="128" y2="175"/>
+    <line x1="248" y1="175" x2="268" y2="175"/>
+    <line x1="318" y1="133" x2="318" y2="88"/>
+    <line x1="368" y1="175" x2="420" y2="125"/>
+    <line x1="368" y1="175" x2="420" y2="228"/>
+    <line x1="540" y1="113" x2="556" y2="160"/>
+    <line x1="540" y1="238" x2="556" y2="190"/>
+    <line x1="630" y1="175" x2="658" y2="175"/>
+    <line x1="398" y1="60" x2="618" y2="60"/>
+    <line x1="594" y1="150" x2="636" y2="84"/>
+    <line x1="705" y1="150" x2="705" y2="82"/>
+    <line x1="480" y1="282" x2="480" y2="262" stroke-dasharray="5,4"/>
+  </g>
+  <rect x="5" y="145" width="100" height="60" rx="8" fill="#EEF1F3"/><text x="55" y="170" text-anchor="middle" font-weight="bold">Question</text><text x="55" y="186" text-anchor="middle" font-size="10">English / Hindi</text>
+  <rect x="128" y="145" width="120" height="60" rx="8" fill="#0E6B73"/><text x="188" y="168" text-anchor="middle" fill="white" font-weight="bold">Stage 1</text><text x="188" y="183" text-anchor="middle" fill="white" font-size="10">105B, low effort</text><text x="188" y="196" text-anchor="middle" fill="white" font-size="10">answer + confidence</text>
+  <polygon points="318,133 368,175 318,217 268,175" fill="#FDEEE0" stroke="#E8832A"/><text x="318" y="172" text-anchor="middle" font-size="10" font-weight="bold">conf ≥ 0.92</text><text x="318" y="185" text-anchor="middle" font-size="10">and valid?</text>
+  <rect x="238" y="35" width="160" height="50" rx="8" fill="#E3F1F2"/><text x="318" y="57" text-anchor="middle" font-weight="bold">Yes: accept answer</text><text x="318" y="73" text-anchor="middle" font-size="10">~4 in 5 English questions</text>
+  <text x="325" y="118" fill="#0E6B73" font-weight="bold" font-size="11">yes</text><text x="375" y="210" fill="#E8832A" font-weight="bold" font-size="11">no</text>
+  <rect x="420" y="88" width="120" height="58" rx="8" fill="#E3F1F2"/><text x="480" y="108" text-anchor="middle" font-weight="bold">Agent A</text><text x="480" y="122" text-anchor="middle" font-size="10">105B, medium effort</text><text x="480" y="135" text-anchor="middle" font-size="10">differential diagnosis</text>
+  <rect x="420" y="204" width="120" height="58" rx="8" fill="#E3F1F2"/><text x="480" y="224" text-anchor="middle" font-weight="bold">Agent B</text><text x="480" y="238" text-anchor="middle" font-size="10">105B-conversations</text><text x="480" y="251" text-anchor="middle" font-size="10">guideline reviewer</text>
+  <rect x="420" y="282" width="120" height="42" rx="8" fill="#EEF1F3"/><text x="480" y="300" text-anchor="middle" font-weight="bold" font-size="11">BM25 textbooks</text><text x="480" y="314" text-anchor="middle" font-size="10">top-3 passages (RAG)</text>
+  <rect x="556" y="150" width="74" height="50" rx="8" fill="#0E6B73"/><text x="593" y="172" text-anchor="middle" fill="white" font-weight="bold">Majority</text><text x="593" y="188" text-anchor="middle" fill="white" font-weight="bold">vote</text>
+  <rect x="660" y="150" width="95" height="50" rx="8" fill="#E8832A"/><text x="707" y="170" text-anchor="middle" fill="white" font-weight="bold">Catfish</text><text x="707" y="186" text-anchor="middle" fill="white" font-size="10">only if disagree</text>
+  <rect x="618" y="35" width="137" height="47" rx="8" fill="#0B2A3C"/><text x="686" y="56" text-anchor="middle" fill="white" font-weight="bold">Final answer</text><text x="686" y="71" text-anchor="middle" fill="#C9E4E7" font-size="10">JSON</text>
+  <text x="618" y="122" fill="#0E6B73" font-size="10" font-weight="bold">all agree</text><text x="633" y="168" fill="#E8832A" font-size="9" font-weight="bold">split</text>
+</svg>
+<figcaption>AURA-MedAgents. Stage 1 answers every question. Only unsure or invalid answers go to Agents A and B; a vote
+decides; Catfish adjudicates only when they disagree. In the RAG modes Agent B (and Catfish) also read textbook
+passages.</figcaption>
+</figure>
+
+<h3>The pieces, one by one</h3>
+<div class="grid2">
+  <div class="card"><h4>Stage 1: first doctor</h4>Sarvam-105B at <b>low</b> effort, role "independent clinical
+  assessment". Returns JSON: answer, confidence (0 to 1), short explanation.</div>
+  <div class="card"><h4>Confidence gate (0.92)</h4>If the answer is valid and confidence ≥ 0.92, we accept it and stop.
+  Otherwise the question "escalates". 0.92 was chosen on the development questions only.</div>
+  <div class="card"><h4>Agent A: specialist</h4>Sarvam-105B at <b>medium</b> effort, role "differential diagnosis":
+  rule each option in or out.</div>
+  <div class="card"><h4>Agent B: guideline reviewer</h4><code>sarvam-105b-conversations</code> (no hidden reasoning),
+  role "check against guidelines". In RAG modes it also gets 3 textbook passages.</div>
+  <div class="card"><h4>Majority vote</h4>The 3 answers are counted. Ties go to Agent A, then Stage 1, then Agent B.
+  A and B never see Stage 1's answer, so their opinions are independent.</div>
+  <div class="card"><h4>Selective Catfish</h4>Only when the 3 do not all agree: Sarvam-105B (medium) reads all three
+  opinions, challenges them, and gives the final answer.</div>
+</div>
+
+<h3>A worked example</h3>
+<p>Suppose a question asks for the first-line treatment of a condition.</p>
+<ol>
+  <li>Stage 1 says "B" with confidence 0.95 → 0.95 ≥ 0.92 → answer B is final. Cost: one call. (This happens for
+  about 4 in 5 English questions.)</li>
+  <li>Another question: Stage 1 says "C" with confidence 0.80 → below 0.92 → escalate. Agent A says "C", Agent B
+  says "C" → all agree → final answer C.</li>
+  <li>A third question: Stage 1 "A" (0.70), Agent A "D", Agent B "A" → the vote says A, but they disagree → in the
+  Catfish modes the critic reads all three explanations and decides, say, "D".</li>
+</ol>
+
+<h3>The seven "modes" (versions we tested)</h3>
+<table>
+<tr><th>Mode name</th><th>What it is</th></tr>
+<tr><td><code>s105low</code></td><td>One AI only: Sarvam-105B low effort (= Stage 1 alone)</td></tr>
+<tr><td><code>sarvam105</code></td><td>One AI only: Sarvam-105B medium effort</td></tr>
+<tr><td><code>s105conv</code></td><td>One AI only: sarvam-105b-conversations</td></tr>
+<tr><td><code>adaptive</code></td><td>Stage 1 + gate + Agents A, B + vote (no Catfish, no RAG)</td></tr>
+<tr><td><code>full_norag</code></td><td>adaptive + Selective Catfish</td></tr>
+<tr><td><code>rag</code></td><td>adaptive, with textbook passages for Agent B</td></tr>
+<tr><td><code>full</code></td><td>rag + Selective Catfish (everything)</td></tr>
+</table>
+
+<h3>How this matches the base paper (MAC)</h3>
+<table>
+<tr><th>MAC</th><th>AURA-MedAgents</th></tr>
+<tr><td>Admin agent presents the case</td><td>The question (English, Hindi or Hindi→English)</td></tr>
+<tr><td>2–5 doctors, same model, talk in turns</td><td>3 doctors, different effort, model and role, answer independently</td></tr>
+<tr><td>Supervisor decides consensus</td><td>Confidence gate + vote + Selective Catfish</td></tr>
+<tr><td>Up to 13 rounds, every case</td><td>One round, only for unsure cases, plus at most one critic call</td></tr>
+<tr><td>Free-text answer</td><td>JSON answer with confidence and explanation</td></tr>
+</table>
+
+<!-- ================================================================== 6 -->
+<h2><span class="num">6</span>How we tested it fairly</h2>
+<p>Examiners care about whether results can be trusted. These are the rules we followed (all recorded in
+<code>DEVIATIONS.md</code>, 25 entries):</p>
+<ol>
+  <li><b>Separate development and test questions.</b> Prompts and the 0.92 threshold were chosen using only the 30
+  development questions. The 150 test questions were never used for tuning.</li>
+  <li><b>How 0.92 was chosen.</b> We ran every one of the 30 MedQA development questions through the full team once, then calculated
+  exactly what every threshold would have done. Accuracy was 26/30 at every threshold (20 of the 30 confidences were
+  exactly 0.95), so the threshold only changed cost; 0.92 sends 16.7% of development questions to the team.</li>
+  <li><b>Code freeze.</b> Before the test runs, the code's fingerprint (SHA-256 hash <code>c5b25da4…</code>) was
+  recorded. Test runs refuse to start if the code changed.</li>
+  <li><b>Nothing typed by hand.</b> Every number comes from scripts reading the run logs. No result file was edited;
+  every run wrote a new folder.</li>
+  <li><b>Paired tests.</b> All comparisons use the same questions and the exact McNemar test.</li>
+  <li><b>Budget.</b> A spending cap per run and Rs 1,000 for the project. A cache reuses identical calls, so shared
+  steps are not paid twice.</li>
+  <li><b>Added later, without code change:</b> RAG (with the MedRAG corpus) and the direct-Hindi runs were added after
+  the freeze as separate experiments, each with its own development pilot.</li>
+</ol>
+<table>
+<tr><th>Test set</th><th>Questions</th><th>Language versions</th></tr>
+<tr><td>MedQA-USMLE</td><td>150 (the same 150 as Phase 1)</td><td>English</td></tr>
+<tr><td>MedMCQA</td><td>150 (a new sample; only 5 shared with Phase 1)</td><td>Original English, direct Hindi, Hindi→English</td></tr>
+</table>
+
+<!-- ================================================================== 7 -->
+<h2><span class="num">7</span>Results, one question at a time</h2>
+<figure><img src="figs/accuracy_ci.png"><figcaption>Accuracy (dot) and 95% interval (line) for every mode on each test
+set. Blue: single AI; orange: multi-agent; grey: original English control.</figcaption></figure>
+<table>
+<tr><th>Mode</th><th class="n">MedQA English</th><th class="n">Hindi→English</th><th class="n">Direct Hindi</th></tr>
+<tr><td>s105low (one AI, low)</td><td class="n">89.3</td><td class="n">70.7</td><td class="n">76.0</td></tr>
+<tr><td>sarvam105 (one AI, medium)</td><td class="n">89.3</td><td class="n">70.0</td><td class="n">70.7</td></tr>
+<tr><td>s105conv (one AI, no reasoning)</td><td class="n">72.0</td><td class="n">–</td><td class="n">–</td></tr>
+<tr class="hl"><td>adaptive</td><td class="n">90.0</td><td class="n">71.3</td><td class="n">76.7</td></tr>
+<tr class="hl"><td>full_norag (+ Catfish)</td><td class="n">90.0</td><td class="n">73.3</td><td class="n">76.7</td></tr>
+<tr><td>rag</td><td class="n">90.0</td><td class="n">71.3</td><td class="n">–</td></tr>
+<tr><td>full (+ Catfish + RAG)</td><td class="n">90.0</td><td class="n">72.7</td><td class="n">–</td></tr>
+</table>
+<p>Original English MedMCQA with sarvam105: 75.3%. "–" means not run.</p>
+
+<h3>RQ1: Does asking a team when unsure beat one AI?</h3>
+<ul>
+  <li><b>English:</b> 135/150 vs 134/150. Against stage 1 alone: fixed 1, broke 0. Against medium effort: 5 wins,
+  4 losses (p = 1.0). Against the no-reasoning model: 27 wins, 0 losses (p &lt; 0.0001).</li>
+  <li><b>Always an answer:</b> every multi-agent run answered all 150 questions; single AIs left 2–3 unanswered.</li>
+  <li><b>Hindi→English:</b> 110 vs 105 (10 wins, 5 losses, p = 0.30).</li>
+  <li><b>Direct Hindi:</b> 115 vs 106 (17 wins, 8 losses, p = 0.11), the biggest gain. But Stage 1 alone already got
+  114, so most of this gain comes from low effort being better than medium effort in Hindi, not from the team.</li>
+</ul>
+<div class="box simple">Never worse, always answers, a few points better in Hindi, but not enough questions to prove
+the gain.</div>
+
+<h3>How often was the team called?</h3>
+<figure><img src="figs/escalation_breakdown.png" style="max-height:62mm"><figcaption>Blue: Stage 1 confident;
+green: team agreed; orange: team disagreed (Catfish ran).</figcaption></figure>
+<p>21% of English, 29% of direct-Hindi and 46% of Hindi→English questions went to the team: the noisier the input,
+the less sure the first doctor was. This is the system adapting to difficulty.</p>
+
+<h3>RQ2: Does the Selective Catfish critic help?</h3>
+<table>
+<tr><th>Test set</th><th class="n">Catfish ran on</th><th class="n">Fixed</th><th class="n">Broke</th></tr>
+<tr><td>MedQA English</td><td class="n">9.3%</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Hindi→English</td><td class="n">26.0%</td><td class="n">4</td><td class="n">1</td></tr>
+<tr><td>Direct Hindi</td><td class="n">17.3%</td><td class="n">1</td><td class="n">1</td></tr>
+</table>
+<p>A small help on Hindi→English only (p = 0.38). Because it never overrides a unanimous answer, it can no longer
+break easy questions the way the old always-on critic did.</p>
+
+<h3>RQ3: Does reading textbooks (RAG) help?</h3>
+<p><b>No.</b> English: exactly the same answers as without RAG. Hindi→English: 1 win / 1 loss (rag) and 2 / 3
+(full). Agent B never cited a passage, and on escalated Hindi questions it was right 25/69 times with passages vs
+30/69 without. Likely reasons: keyword search on the whole question finds off-topic pages, back-translated text makes
+it worse, and Agent B's vote rarely changes the result.</p>
+
+<h3>RQ4: Hindi directly, or translate to English first?</h3>
+<table>
+<tr><th>Mode</th><th class="n">Original English</th><th class="n">Hindi→English</th><th class="n">Direct Hindi</th></tr>
+<tr><td>s105low</td><td class="n">–</td><td class="n">106</td><td class="n">114</td></tr>
+<tr><td>sarvam105</td><td class="n">113</td><td class="n">105</td><td class="n">106</td></tr>
+<tr><td>full_norag</td><td class="n">–</td><td class="n">110</td><td class="n">115</td></tr>
+</table>
+<ul>
+  <li>Reading Hindi directly was as good as or better than translating back, in every mode (not significant).</li>
+  <li>The Hindi round trip costs about 5 points against the original English (113 vs 105, p = 0.13).</li>
+  <li>Translation errors changed medical terms (e.g. "batwing sign" became "batting sign").</li>
+  <li>Dental questions (33 of 150) are weak in every language; full_norag on direct Hindi did best on them (19/33).</li>
+</ul>
+
+<h3>Cost</h3>
+<p>The multi-agent system costs about 1.5× (English) to 2.2× (Hindi→English) one Sarvam call: about Rs 0.13–0.20 per
+question. Whole project: Rs 157.20.</p>
+
+<!-- ================================================================== 8 -->
+<h2><span class="num">8</span>Old vs new architecture</h2>
+<p>The English MedQA test questions are <b>exactly the same 150</b> in both phases, so we compared them question by
+question. All old runs used 150 questions, except the two old Sarvam team runs, which stopped at the first 40
+(finishing them would have cost about Rs 690 more).</p>
+<figure><img src="figs/old_vs_new.png"><figcaption>Grey: old; orange: new. Left: accuracy. Right: tokens per question
+(log scale). Hatched: old run covered only the first 40 questions.</figcaption></figure>
+<table>
+<tr><th>New full_norag vs old run</th><th class="n">Questions</th><th class="n">New / old correct</th><th class="n">Wins / losses</th><th class="n">p</th></tr>
+<tr class="hl"><td>Old Sarvam MDAgents + Catfish</td><td class="n">40</td><td class="n">39 / 26</td><td class="n">14 / 1</td><td class="n">0.001</td></tr>
+<tr><td>Old Sarvam MDAgents</td><td class="n">40</td><td class="n">39 / 33</td><td class="n">7 / 1</td><td class="n">0.070</td></tr>
+<tr><td>Old Sarvam one call</td><td class="n">150</td><td class="n">135 / 133</td><td class="n">6 / 4</td><td class="n">0.75</td></tr>
+<tr class="hl"><td>Old Haiku MDAgents + Catfish</td><td class="n">150</td><td class="n">135 / 124</td><td class="n">16 / 5</td><td class="n">0.027</td></tr>
+<tr><td>Old Haiku MDAgents</td><td class="n">150</td><td class="n">135 / 126</td><td class="n">16 / 7</td><td class="n">0.093</td></tr>
+<tr><td>Old Haiku one call</td><td class="n">150</td><td class="n">135 / 130</td><td class="n">10 / 5</td><td class="n">0.30</td></tr>
+</table>
+<ul>
+  <li><b>Accuracy:</b> significantly better than the old full system with both models.</li>
+  <li><b>Cost:</b> 2,577–2,918 tokens per question vs 60,858–291,800: about 1/20 to 1/100. Rs 0.15 per question vs
+  Rs 2.04–4.24 for the old Sarvam teams (same prices).</li>
+  <li><b>Reliability:</b> the old system lost answers to crashes and Hindi-script labels; the new one answered every
+  question.</li>
+  <li><b>Hindi:</b> the two phases used different MedMCQA questions, so only averages can be compared: old Sarvam
+  59.3% (direct Hindi, one call), 66.0% (Hindi→English, one call) and 47.5% (Hindi→English, MDAgents + Catfish, 40
+  questions) vs new 76.0–76.7% (direct Hindi) and 70.0–73.3% (Hindi→English).</li>
+</ul>
+<div class="box warn">Be careful how you say this. The old-vs-new win is partly because the old system had bugs and
+crashes (counted as wrong) and free-text parsing, and the 150-question comparison is against Claude Haiku, a
+different model. Say "the new design is more reliable and far cheaper, and more accurate than our old team system",
+not "the new AI reasons better".</div>
+
+<!-- ================================================================== 9 -->
+<h2><span class="num">9</span>What is in the report, and what we added</h2>
+<p>The report (Overleaf, <code>report/overleaf/main.tex</code>) was rewritten around the new architecture. It follows
+the required outline and is estimated at about 35 pages (not yet compiled; check on Overleaf).</p>
+<table>
+<tr><th>Part</th><th>What it contains now</th><th>New or changed</th></tr>
+<tr><td>Front page</td><td>New title "AURA-MedAgents: Confidence-Gated Multi-Agent Clinical Decision-Making with Indian LLMs", students, supervisor, NSUT logo</td><td>Title changed</td></tr>
+<tr><td>Certificate, Acknowledgement</td><td>Restored; acknowledgement also thanks MedRAG and Sarvam</td><td>Re-added</td></tr>
+<tr><td>Table of contents, Abstract</td><td>Abstract rewritten for the new architecture and results</td><td>Rewritten</td></tr>
+<tr><td>1 Introduction</td><td>Overview, Motivation (team reasoning, Indian languages, why a new architecture), Objective</td><td>Rewritten</td></tr>
+<tr><td>2 Literature survey</td><td>MAC as base paper; MDAgents, Catfish, TeamMedAgents; RAG (MedRAG, BM25); Indian LLMs; translation; 15-paper table; positioning table; Problem statement with RQ1–RQ5</td><td>RAG section, Self-Consistency, MedRAG and BM25 references, new positioning row, new RQs</td></tr>
+<tr><td>3 Objective and Methodology</td><td>Earlier architecture in brief (figure + lessons); new architecture (TikZ diagram); MAC-mapping table; components; modes table; evaluation method</td><td>Mostly new</td></tr>
+<tr><td>4 Simulation platform</td><td>Datasets table; software, models and engineering; protocol; deviations</td><td>New content</td></tr>
+<tr><td>4.x Results and discussion</td><td>Main accuracy table and figure; RQ1–RQ5; escalation figure; Catfish table; language table; cost; old-vs-new tables and figure; Hindi aggregate table; comparison with base paper; threats to validity</td><td>All new results</td></tr>
+<tr><td>5 Conclusion</td><td>Conclusion and future work</td><td>Rewritten</td></tr>
+<tr><td>References</td><td>23 entries; base paper marked</td><td>MedRAG, BM25 and Self-Consistency added</td></tr>
+</table>
+<p><b>Removed to fit the page limit:</b> lists of figures and tables, the "Summary of findings" section (duplicated the
+conclusion), the separate paired-tests and cost tables (numbers kept in the text), the published-results table, and
+several "In simple terms" boxes. Phase-1 analyses (translation-quality correlation, error categories, Hindi/English
+agreement check) are no longer in the report; they belong to the old architecture.</p>
+
+<!-- ================================================================== 10 -->
+<h2><span class="num">10</span>What is in the presentation</h2>
+<p><code>report/slides/AURA-MedAgents_EndSem.pptx</code> (22 slides, with speaker notes in each slide; PDF copy next
+to it). About 20–25 minutes.</p>
+<ol>
+  <li>Title · 2 Outline · 3 Motivation · 4 Objectives</li>
+  <li>5 Base paper (MAC) · 6 Related work and positioning · 7 Problem statement and RQ1–RQ5</li>
+  <li>8 Earlier architecture and its results · 9 From lessons to design rules</li>
+  <li>10 New architecture diagram · 11 How it realises MAC · 12 Experimental setup</li>
+  <li>13 English results · 14 Hindi results · 15 Escalation and Catfish · 16 RAG and input language</li>
+  <li>17 Old vs new · 18 Cost · 19 Limitations · 20 Conclusion and future work · 21 References · 22 Thank you</li>
+</ol>
+<p>All bar charts start at 0 so small differences are not exaggerated; charts are native PowerPoint charts and can be
+edited.</p>
+
+<!-- ================================================================== 11 -->
+<h2><span class="num">11</span>Limitations, explained honestly</h2>
+<div class="grid2">
+  <div class="card"><h4>1. Small test sets</h4>150 questions per test gives ±5–7 points of uncertainty. Gains of 2–3
+  points would need 500–1,000 questions to prove. So none of our gains over one AI is "significant".</div>
+  <div class="card"><h4>2. One model family</h4>All agents are Sarvam models (Sarvam-30B was switched off, Krutrim was
+  unavailable). Different settings of one model think alike, which limits the benefit of a team.</div>
+  <div class="card"><h4>3. Machine-translated Hindi</h4>The Hindi was made by IndicTrans2, not written by doctors.
+  Real patients' Hindi is different. One translated option even stayed in Hindi.</div>
+  <div class="card"><h4>4. One run each</h4>AI answers vary slightly between runs. We ran each mode once, so we do not
+  know how much results would change if repeated.</div>
+  <div class="card"><h4>5. Two missing baselines</h4>We did not test "ask one AI 3 times and vote" (self-consistency) or
+  "always call the team" on the test set. Examiners may ask about both (see section 13).</div>
+  <div class="card"><h4>6. Threshold barely matters on dev</h4>Accuracy was 26/30 at every threshold on development
+  data, so 0.92 was chosen for cost, not proven best for accuracy.</div>
+  <div class="card"><h4>7. Old-vs-new is not perfectly fair</h4>Old Sarvam team runs covered 40 questions; the old
+  system had crash bugs; the 150-question comparison is against Claude Haiku. Hindi sets differ between phases.</div>
+  <div class="card"><h4>8. Many p-values, no correction</h4>We ran many comparisons; with many tests, one can look
+  significant by luck. Only the two old-vs-new p-values are below 0.05.</div>
+  <div class="card"><h4>9. RAG and direct Hindi added after the freeze</h4>Done without code changes and logged, but
+  they were not planned before the freeze. The leakage check covers only questions of 13+ words.</div>
+  <div class="card"><h4>10. Provisional prices; a few image questions</h4>Rupee prices are not confirmed on the Sarvam
+  dashboard (token counts are exact). About 4 MedQA questions mention images that are not included.</div>
+</div>
+
+<!-- ================================================================== 12 -->
+<h2><span class="num">12</span>What should be changed or done before submission</h2>
+<h3>Must do (important for marks and academic integrity)</h3>
+<ul class="check">
+  <li><b>Disclose AI assistance.</b> An AI assistant was used for code, analysis and drafting the report and slides.
+  Check NSUT's and your supervisor's policy and add a sentence (e.g. in the Acknowledgement or Methodology).</li>
+  <li><b>Verify every reference.</b> Open each paper and check authors, title, venue, year and any numbers quoted
+  (e.g. MAC 19.65% → 34.11%, Catfish "61% silent agreement", TeamMedAgents "2.1–7.6× fewer tokens"). Several are
+  2025–2026 arXiv papers; a wrong citation is a serious problem.</li>
+  <li><b>Get your supervisor's approval</b> for the base-paper change (MDAgents → MAC) and for the Sarvam-only design
+  (no Sarvam-30B, no Krutrim).</li>
+  <li><b>Compile the report on Overleaf.</b> Check the page count (target 33–35), the architecture diagram, and that no
+  table runs past the margin. Compare with your online Overleaf version: the rewrite started from a local copy dated
+  3 December, so later online edits may be missing.</li>
+  <li><b>Run a plagiarism check</b> if your college uses one.</li>
+  <li><b>Confirm Sarvam prices</b> on the dashboard before quoting Rs 157.20 as final.</li>
+  <li><b>Each team member should be able to explain</b> the gate, the vote, Catfish, RAG, McNemar and why RAG failed
+  (section 13).</li>
+</ul>
+<h3>Recommended (strengthens the report and a future paper)</h3>
+<ul class="check">
+  <li>Add one sentence each to "Threats to validity" and "Future work" naming the two missing baselines.</li>
+  <li>Optionally run the two baselines (about Rs 60–80): self-consistency and always-escalate.</li>
+  <li>Add one sentence on multiple comparisons (no correction applied).</li>
+  <li>Reword the old-vs-new claim as in the "Watch out" box in section 8.</li>
+</ul>
+<h3>Also note</h3>
+<p>While this guide was written, another working session started an extra experiment: running the new system on the
+<i>old</i> Phase-1 MedMCQA Hindi question set (files named <code>oldset</code>). It is not in the report, the slides or
+this guide. If it finishes, it would allow a question-by-question Hindi comparison of old vs new; check it and log it
+in <code>DEVIATIONS.md</code> before using its numbers.</p>
+<h3>For a research paper later</h3>
+<p>Possible, as a workshop or student-conference paper about efficiency ("a confidence-gated team matches the best
+single model at 1/20–1/100 of the cost of debate-style systems, with an Indian LLM and Hindi"). It would need larger
+test sets, repeated runs, the two baselines, ideally a second model family and clinician-checked Hindi; the
+supervisor would normally be a co-author.</p>
+
+<!-- ================================================================== 13 -->
+<h2><span class="num">13</span>Likely viva questions and short answers</h2>
+<div class="qa">
+<p class="q">Q. What is your base paper and how does your work relate to it?</p>
+<p class="a">MAC (Chen et al., npj Digital Medicine 2025): a team of doctor agents under a supervisor beats one GPT-4.
+We keep the idea of several doctors combined into one answer, but call the team only when the first doctor is unsure,
+make the doctors independent, and replace the long discussion with a vote plus a critic on disagreement. We test it
+with an Indian model and Hindi.</p>
+<p class="q">Q. Your system is not significantly better than one model. So what is the contribution?</p>
+<p class="a">(1) It matches or slightly beats the best single model while always giving an answer; (2) it is far
+cheaper and more accurate than debate-style systems (our Phase 1); (3) it is the first such test with an Indian LLM
+and Hindi; (4) honest negative results: RAG and translation did not help. With 150 questions, gains of a few points
+cannot be proven.</p>
+<p class="q">Q. Isn't this just voting? Did you compare with asking one model 3 times?</p>
+<p class="a">The three answers come from different settings (low vs medium reasoning, a reasoning vs a non-reasoning
+model, different roles), so the team is not three copies. But we did not run self-consistency; it is planned future
+work.</p>
+<p class="q">Q. Why not use the team on every question?</p>
+<p class="a">On development data, always using the team gave the same accuracy (26/30) as every threshold, while the
+gate skips the team for about 4 in 5 English questions, keeping cost at about 1.5× one call. We have not run
+always-escalate on the test set.</p>
+<p class="q">Q. Why 0.92?</p>
+<p class="a">Chosen on development data only: accuracy was the same at every threshold, and 0.92 escalated about 17%
+of questions, a reasonable cost. It was frozen before testing.</p>
+<p class="q">Q. Why did RAG not help?</p>
+<p class="a">Keyword search over whole question stems found off-topic textbook pages, back-translated Hindi made it
+worse, Agent B never cited a passage, and its vote rarely decided the answer.</p>
+<p class="q">Q. Why read Hindi directly instead of translating?</p>
+<p class="a">Direct Hindi was as good as or better than back-translation in every mode (e.g. 115 vs 110), and
+translation can change medical terms. JSON output avoided the old Hindi parsing problem.</p>
+<p class="q">Q. What does p = 0.11 mean?</p>
+<p class="a">If there were no real difference, a gap this large would appear about 11% of the time by chance. That is
+above 5%, so we do not claim a proven gain.</p>
+<p class="q">Q. Why only 150 questions?</p>
+<p class="a">Budget (Rs 1,000 cap) and time. We state that 500–1,000 questions would be needed to detect 2–3 point
+gains.</p>
+<p class="q">Q. How do you know the results are not cherry-picked?</p>
+<p class="a">Tuning only on development questions, code frozen by hash before test runs, every run logged in a new
+folder, every number produced by scripts, and every decision logged in DEVIATIONS.md, including runs where we lose.</p>
+<p class="q">Q. Why are all agents Sarvam?</p>
+<p class="a">Sarvam-30B was deprecated by the API and Krutrim was not available; we used three different Sarvam
+configurations. This is a stated limitation.</p>
+</div>
+
+<!-- ================================================================== 14 -->
+<h2><span class="num">14</span>Glossary</h2>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Agent</td><td>One AI "role" in the system (e.g. Agent A, the specialist)</td></tr>
+<tr><td>Baseline</td><td>A simpler system you compare against (e.g. one AI alone)</td></tr>
+<tr><td>BM25</td><td>A classic keyword-based search method used to find textbook passages</td></tr>
+<tr><td>Catfish (Selective)</td><td>A critic agent; ours speaks only when the team disagrees</td></tr>
+<tr><td>chrF++</td><td>A score of how similar two texts are; used to measure translation quality</td></tr>
+<tr><td>Code freeze / SHA-256</td><td>Recording a fingerprint of the code so it cannot change silently before testing</td></tr>
+<tr><td>Confidence gate</td><td>The rule "accept if confidence ≥ 0.92, else call the team"</td></tr>
+<tr><td>Dev (development) set</td><td>Questions used only for tuning, never for final results</td></tr>
+<tr><td>Escalation</td><td>Sending a question to the team</td></tr>
+<tr><td>IndicTrans2</td><td>Free English↔Indian-language translation model from AI4Bharat</td></tr>
+<tr><td>JSON</td><td>A structured text format (answer, confidence, explanation) that a program can read reliably</td></tr>
+<tr><td>MAC</td><td>Multi-Agent Conversation, our base paper's framework</td></tr>
+<tr><td>McNemar test</td><td>A test comparing two systems on the same questions using wins and losses</td></tr>
+<tr><td>MDAgents</td><td>An earlier framework that routes questions to teams by difficulty (our Phase 1)</td></tr>
+<tr><td>MedQA / MedMCQA</td><td>US and Indian medical exam question datasets</td></tr>
+<tr><td>p-value</td><td>Chance that a difference this big appears by luck; below 0.05 = "significant"</td></tr>
+<tr><td>RAG</td><td>Giving the AI relevant reference passages before it answers</td></tr>
+<tr><td>Reasoning effort</td><td>How long Sarvam-105B thinks before answering (low or medium)</td></tr>
+<tr><td>Self-consistency</td><td>Asking one model several times and taking a vote</td></tr>
+<tr><td>Token</td><td>A small piece of text; AI usage is billed per token</td></tr>
+<tr><td>Wilson interval</td><td>A 95% range for the true accuracy</td></tr>
+<tr><td>Zero-shot</td><td>Asking one AI once, with no examples</td></tr>
+</table>
+
+<!-- ================================================================== 15 -->
+<h2><span class="num">15</span>Where everything is stored</h2>
+<p>Project folder: <code>Desktop/BTP-4th year/AURA-MedAgents</code> (Git repository).</p>
+<table>
+<tr><th>What</th><th>Where</th></tr>
+<tr><td>Report (Overleaf files and zip)</td><td><code>report/overleaf/main.tex</code>, <code>report/overleaf.zip</code></td></tr>
+<tr><td>Presentation</td><td><code>report/slides/AURA-MedAgents_EndSem.pptx</code> (+ PDF)</td></tr>
+<tr><td>This guide</td><td><code>report/explainer/AURA-MedAgents_Explained.pdf</code></td></tr>
+<tr><td>Honest results summary</td><td><code>results/SUMMARY.md</code></td></tr>
+<tr><td>All numbers</td><td><code>results/evaluation.json</code>, <code>results/old_vs_new.json</code>, <code>results/results_table.md</code></td></tr>
+<tr><td>Every decision and deviation</td><td><code>DEVIATIONS.md</code></td></tr>
+<tr><td>The system's code</td><td><code>aura/pipeline.py</code> (about 160 lines), <code>aura/clients.py</code>, <code>aura/parse.py</code></td></tr>
+<tr><td>Run logs (one folder per run)</td><td><code>runs/</code>; every API call in <code>runs/calls.jsonl</code></td></tr>
+<tr><td>Architecture diagrams</td><td><code>docs/architecture.drawio</code>, <code>docs/architecture_detailed.drawio</code></td></tr>
+<tr><td>Earlier (Phase 1) project</td><td><code>Desktop/BTP-4th year/btp_experiments/btp_code</code></td></tr>
+</table>
+
+</body>
+</html>
