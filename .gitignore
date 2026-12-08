@@ -27,3 +27,6 @@ runs_mock/
 # Reproducible downloads and superseded data
 data/raw/
 data/superseded_*/
+
+# RAG corpus (D22): copyrighted textbooks, rebuilt by scripts/build_corpus.py; only its hash is committed
+data/guidelines.jsonl

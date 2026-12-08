@@ -204,6 +204,26 @@ Hindi ("भाषा", "language"), left unedited; no question ended with duplic
 Observed translation noise includes drug names (e.g. Cefaclor -> "Sefeclore").
 *Decided by: user (install approved 2026-12-08); settings by Claude.*
 
+### D22 (2026-12-08): RAG corpus = MedRAG Textbooks; RAG evaluated after the main freeze
+D4 deferred the corpus until after the dev pilot. Claude did not bring that decision back to the
+user then; the user raised it on 2026-12-08 and chose MedRAG Textbooks over Wikipedia-medical and
+StatPearls (StatPearls' terms forbid redistribution). `scripts/build_corpus.py` downloads
+`MedRAG/textbooks` at rev 9c728389 (18 MedQA reference textbooks, pre-chunked to <= 1000 characters
+by MedRAG) and writes `data/guidelines.jsonl`: **125,847 snippets**, SHA-256
+`fc1c149c847a718458485eb6cdc92ad1b273ceff67b8a305a256988fac2f9d7f` (details in
+`data/corpus_metadata.json`). The dataset card states no licence and the books are copyrighted, so
+the raw files and the corpus are git-ignored and only the script and hashes are committed;
+research use only.
+Leakage check (verbatim word 13-gram of the question stem in any snippet): **0 leaked** in every
+dev and test set. Limitation: only stems with at least 13 words can be checked, i.e. all 150 MedQA
+test stems but only 52/150 MedMCQA English and 53/150 hi2en test stems.
+The RAG code (BM25 k1=1.5, b=0.75, top 3, query = question stem; passages go to Agent B and, in
+`full`, to Catfish) was already part of the frozen code, so the code hash does not change; every
+`rag`/`full` run records `docs_sha256`. Local check: index build about 5 s, about 0.2-2.6 s per
+query, about 1 GB RAM. Order: dev pilot of `rag` and `full` first, test runs only after approval.
+These runs are reported as a separate, post-freeze experiment.
+*Decided by: user (corpus choice, 2026-12-08); build and check by Claude.*
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only
