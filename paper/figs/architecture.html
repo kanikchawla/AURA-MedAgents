@@ -1,0 +1,59 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@page { size: 7.2in 2.35in; margin: 0; } html,body{margin:0;padding:0}
+svg{display:block} text{font-family:"Times New Roman",Times,serif;fill:#111}
+.t{font-weight:bold;font-size:12.5px}.s{font-size:11px}.l{font-size:10.5px;font-style:italic}
+</style></head><body>
+<svg width="7.2in" height="2.35in" viewBox="0 0 720 235" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#222"/></marker></defs>
+<g stroke="#222" stroke-width="1.2" fill="none" marker-end="url(#a)">
+  <line x1="88" y1="118" x2="104" y2="118"/>
+  <line x1="214" y1="118" x2="230" y2="118"/>
+  <path d="M276,84 L276,30 L580,30"/>
+  <path d="M322,118 L338,118 L338,70 L354,70"/>
+  <path d="M338,118 L338,166 L354,166"/>
+  <line x1="474" y1="70" x2="490" y2="104"/>
+  <line x1="474" y1="166" x2="490" y2="132"/>
+  <line x1="560" y1="118" x2="570" y2="118"/>
+  <path d="M594,96 L594,48"/>
+  <path d="M594,140 L594,172 L626,172"/>
+  <path d="M676,145 L676,48"/>
+  <line x1="414" y1="214" x2="414" y2="194" stroke-dasharray="4,3"/>
+</g>
+<rect x="4" y="88" width="84" height="60" rx="5" fill="#f1f1f1" stroke="#333"/>
+<text x="46" y="108" text-anchor="middle" class="t">Clinical MCQ</text>
+<text x="46" y="123" text-anchor="middle" class="s">English / Hindi /</text>
+<text x="46" y="137" text-anchor="middle" class="s">Hindi→English</text>
+<rect x="104" y="84" width="110" height="68" rx="5" fill="#dbe8f7" stroke="#333"/>
+<text x="159" y="102" text-anchor="middle" class="t">Stage 1</text>
+<text x="159" y="117" text-anchor="middle" class="s">Sarvam-105B, low</text>
+<text x="159" y="131" text-anchor="middle" class="s">JSON: answer +</text>
+<text x="159" y="144" text-anchor="middle" class="s">confidence</text>
+<polygon points="276,84 322,118 276,152 230,118" fill="#fff6cc" stroke="#333"/>
+<text x="276" y="115" text-anchor="middle" class="s">valid &amp;</text>
+<text x="276" y="128" text-anchor="middle" class="s">conf ≥ 0.92?</text>
+<text x="284" y="62" class="l">yes: accept</text>
+<text x="326" y="146" class="l">no</text>
+<rect x="354" y="40" width="120" height="60" rx="5" fill="#d8f0ea" stroke="#333"/>
+<text x="414" y="57" text-anchor="middle" class="t">Agent A</text>
+<text x="414" y="72" text-anchor="middle" class="s">Sarvam-105B, medium</text>
+<text x="414" y="86" text-anchor="middle" class="s">differential diagnosis</text>
+<rect x="354" y="136" width="120" height="58" rx="5" fill="#d8f0ea" stroke="#333"/>
+<text x="414" y="153" text-anchor="middle" class="t">Agent B</text>
+<text x="414" y="168" text-anchor="middle" class="s">105b-conversations</text>
+<text x="414" y="182" text-anchor="middle" class="s">guideline reviewer</text>
+<rect x="342" y="212" width="144" height="22" rx="4" fill="#eaeaea" stroke="#333"/>
+<text x="414" y="228" text-anchor="middle" class="s">BM25, 18 textbooks (RAG)</text>
+<rect x="490" y="96" width="70" height="44" rx="5" fill="#d8f0ea" stroke="#333"/>
+<text x="525" y="114" text-anchor="middle" class="t">Majority</text>
+<text x="525" y="129" text-anchor="middle" class="t">vote</text>
+<polygon points="594,96 616,118 594,140 572,118" fill="#fff6cc" stroke="#333"/><text x="594" y="122" text-anchor="middle" style="font-size:9px">agree?</text>
+<text x="560" y="88" class="l">all agree</text>
+<rect x="628" y="145" width="90" height="56" rx="5" fill="#fde1d0" stroke="#333"/>
+<text x="673" y="164" text-anchor="middle" class="t">Selective</text>
+<text x="673" y="178" text-anchor="middle" class="t">Catfish</text>
+<text x="673" y="193" text-anchor="middle" class="s">on disagreement</text>
+<text x="598" y="166" class="l">split</text>
+<rect x="582" y="8" width="134" height="40" rx="5" fill="#e4e4e4" stroke="#333"/>
+<text x="649" y="25" text-anchor="middle" class="t">Final answer (JSON)</text>
+<text x="649" y="40" text-anchor="middle" class="s">answer, confidence, source</text>
+</svg></body></html>

@@ -1,0 +1,98 @@
+== main table (dataset, mode, correct, acc, CI, valid, tok/q, Rs/q, esc%, catfish runs/helped/hurt, reasons)
+medqa_test s105low 134 89.33 [83.38, 93.33] 98.67 1723.7 13.45 0.0897 0.0 0 0 0 {} {}
+medqa_test sarvam105 134 89.33 [83.38, 93.33] 98.0 1763.3 13.81 0.0921 0.0 0 0 0 {} {}
+medqa_test s105conv 108 72.0 [64.33, 78.57] 100.0 407.1 1.58 0.0105 0.0 0 0 0 {} {}
+medqa_test adaptive 135 90.0 [84.16, 93.85] 100.0 2577.1 20.19 0.1346 20.67 0 0 0 {'low_confidence': 29, 'initial_invalid': 2} {'all_agree': 17, 'disagree': 12, 'agent_failed': 2}
+medqa_test full_norag 135 90.0 [84.16, 93.85] 100.0 2918.5 22.84 0.1523 20.67 14 0 0 {'low_confidence': 29, 'initial_invalid': 2} {'all_agree': 17, 'disagree': 12, 'agent_failed': 2}
+medqa_test rag 135 90.0 [84.16, 93.85] 100.0 2687.2 20.24 0.135 20.67 0 0 0 {'low_confidence': 29, 'initial_invalid': 2} {'all_agree': 19, 'disagree': 10, 'agent_failed': 2}
+medqa_test full 135 90.0 [84.16, 93.85] 100.0 3079.5 23.03 0.1535 20.67 12 0 0 {'low_confidence': 29, 'initial_invalid': 2} {'all_agree': 19, 'disagree': 10, 'agent_failed': 2}
+medmcqa_test_hi2en s105low 106 70.67 [62.94, 77.36] 99.33 1509.0 12.54 0.0836 0.0 None None None None None
+medmcqa_test_hi2en sarvam105 105 70.0 [62.24, 76.76] 100.0 1548.2 12.89 0.086 0.0 0 0 0 {} {}
+medmcqa_test_hi2en adaptive 107 71.33 [63.64, 77.97] 100.0 2846.1 23.51 0.1568 46.0 0 0 0 {'low_confidence': 68, 'initial_invalid': 1} {'all_agree': 30, 'disagree': 38, 'agent_failed': 1}
+medmcqa_test_hi2en full_norag 110 73.33 [65.74, 79.76] 100.0 3459.4 28.23 0.1882 46.0 39 4 1 {'low_confidence': 68, 'initial_invalid': 1} {'all_agree': 30, 'disagree': 38, 'agent_failed': 1}
+medmcqa_test_hi2en rag 107 71.33 [63.64, 77.97] 100.0 3116.4 24.16 0.1611 46.0 0 0 0 {'low_confidence': 68, 'initial_invalid': 1} {'all_agree': 35, 'disagree': 33, 'agent_failed': 1}
+medmcqa_test_hi2en full 109 72.67 [65.04, 79.17] 100.0 3870.4 29.38 0.1959 46.0 34 3 1 {'low_confidence': 68, 'initial_invalid': 1} {'all_agree': 35, 'disagree': 33, 'agent_failed': 1}
+medmcqa_test_hi s105low 114 76.0 [68.57, 82.13] 100.0 1744.4 14.56 0.097 0.0 None None None None None
+medmcqa_test_hi sarvam105 106 70.67 [62.94, 77.36] 99.33 1893.1 15.89 0.106 0.0 0 0 0 {} {}
+medmcqa_test_hi adaptive 115 76.67 [69.28, 82.72] 100.0 2642.8 21.92 0.1461 28.67 0 0 0 {'low_confidence': 43} {'all_agree': 17, 'disagree': 26}
+medmcqa_test_hi full_norag 115 76.67 [69.28, 82.72] 100.0 3178.0 26.18 0.1745 28.67 26 1 1 {'low_confidence': 43} {'all_agree': 17, 'disagree': 26}
+medmcqa_test_en sarvam105 113 75.33 [67.86, 81.54] 100.0 1298.0 10.65 0.071 0.0 0 0 0 {} {}
+== mcnemar
+medqa_test adaptive vs s105low 1 0 1.0
+medqa_test adaptive vs sarvam105 5 4 1.0
+medqa_test adaptive vs s105conv 27 0 0.0
+medqa_test full_norag vs s105low 1 0 1.0
+medqa_test full_norag vs sarvam105 5 4 1.0
+medqa_test full_norag vs s105conv 27 0 0.0
+medqa_test rag vs s105low 1 0 1.0
+medqa_test rag vs sarvam105 5 4 1.0
+medqa_test rag vs s105conv 27 0 0.0
+medqa_test full vs s105low 1 0 1.0
+medqa_test full vs sarvam105 5 4 1.0
+medqa_test full vs s105conv 27 0 0.0
+medqa_test rag vs adaptive 0 0 1.0
+medqa_test full vs full_norag 0 0 1.0
+medqa_test full_norag vs adaptive 0 0 1.0
+medmcqa_test_hi2en adaptive vs s105low 4 3 1.0
+medmcqa_test_hi2en adaptive vs sarvam105 7 5 0.7744
+medmcqa_test_hi2en full_norag vs s105low 6 2 0.2891
+medmcqa_test_hi2en full_norag vs sarvam105 10 5 0.3018
+medmcqa_test_hi2en rag vs s105low 5 4 1.0
+medmcqa_test_hi2en rag vs sarvam105 8 6 0.7905
+medmcqa_test_hi2en full vs s105low 7 4 0.5488
+medmcqa_test_hi2en full vs sarvam105 11 7 0.4807
+medmcqa_test_hi2en rag vs adaptive 1 1 1.0
+medmcqa_test_hi2en full vs full_norag 2 3 1.0
+medmcqa_test_hi2en full_norag vs adaptive 4 1 0.375
+medmcqa_test_hi adaptive vs s105low 4 3 1.0
+medmcqa_test_hi adaptive vs sarvam105 17 8 0.1078
+medmcqa_test_hi full_norag vs s105low 3 2 1.0
+medmcqa_test_hi full_norag vs sarvam105 17 8 0.1078
+medmcqa_test_hi full_norag vs adaptive 1 1 1.0
+== translation control
+medmcqa_test_en:sarvam105 vs medmcqa_test_hi2en:sarvam105 15 7 0.1338
+medmcqa_test_en:sarvam105 vs medmcqa_test_hi:sarvam105 15 8 0.21
+medmcqa_test_hi:sarvam105 vs medmcqa_test_hi2en:sarvam105 14 13 1.0
+medmcqa_test_hi:s105low vs medmcqa_test_hi2en:s105low 16 8 0.1516
+medmcqa_test_hi:full_norag vs medmcqa_test_hi2en:full_norag 14 9 0.4049
+== subject split {"medmcqa_test_hi2en:adaptive": {"dental": {"correct": 14, "questions": 33}, "other": {"correct": 93, "questions": 117}}, "medmcqa_test_hi2en:full_norag": {"dental": {"correct": 15, "questions": 33}, "other": {"correct": 95, "questions": 117}}, "medmcqa_test_hi2en:sarvam105": {"dental": {"correct": 14, "questions": 33}, "other": {"correct": 91, "questions": 117}}, "medmcqa_test_en:sarvam105": {"dental": {"correct": 15, "questions": 33}, "other": {"correct": 98, "questions": 117}}, "medmcqa_test_hi2en:full": {"dental": {"correct": 15, "questions": 33}, "other": {"correct": 94, "questions": 117}}, "medmcqa_test_hi2en:rag": {"dental": {"correct": 15, "questions": 33}, "other": {"correct": 92, "questions": 117}}, "medmcqa_test_hi:adaptive": {"dental": {"correct": 19, "questions": 33}, "other": {"correct": 96, "questions": 117}}, "medmcqa_test_hi:full_norag": {"dental": {"correct": 19, "questions": 33}, "other": {"correct": 96, "questions": 117}}, "medmcqa_test_hi:sarvam105": {"dental": {"correct": 16, "questions": 33}, "other": {"correct": 90, "questions": 117}}, "medmcqa_test_hi2en:s105low": {"dental": {"correct": 15, "questions": 33}, "other": {"correct": 91, "questions": 117}}, "medmcqa_test_hi:s105low": {"dental": {"correct": 16, "questions": 33}, "other": {"correct": 98, "questions": 117}}}
+== spend (main evaluation) 157.2 1933
+== old vs new MedQA
+claude-haiku-5-5__medmcqa_hi_native__zeroshot-light__cf-none__s0 {'questions': 150, 'correct': 119, 'accuracy_pct': 79.33, 'tokens_per_question': 705.4}
+claude-haiku-5-5__medmcqa_hi_tt__adaptive-light__cf-both__s0 {'questions': 150, 'correct': 107, 'accuracy_pct': 71.33, 'tokens_per_question': 25659.0}
+claude-haiku-5-5__medmcqa_hi_tt__zeroshot-light__cf-none__s0 {'questions': 150, 'correct': 112, 'accuracy_pct': 74.67, 'tokens_per_question': 603.2}
+claude-haiku-5-5__medqa_en__adaptive-light__cf-both__s0 {'questions': 150, 'correct': 124, 'accuracy_pct': 82.67, 'tokens_per_question': 291800.5}
+claude-haiku-5-5__medqa_en__adaptive-light__cf-none__s0 {'questions': 150, 'correct': 126, 'accuracy_pct': 84.0, 'tokens_per_question': 28087.6}
+claude-haiku-5-5__medqa_en__zeroshot-light__cf-none__s0 {'questions': 150, 'correct': 130, 'accuracy_pct': 86.67, 'tokens_per_question': 951.9}
+sarvam-105b__medmcqa_hi_native__zeroshot-light__cf-none__s0 {'questions': 150, 'correct': 89, 'accuracy_pct': 59.33, 'tokens_per_question': 1752.5}
+sarvam-105b__medmcqa_hi_tt__adaptive-light__cf-both__s0 {'questions': 40, 'correct': 19, 'accuracy_pct': 47.5, 'tokens_per_question': 36783.6}
+sarvam-105b__medmcqa_hi_tt__zeroshot-light__cf-none__s0 {'questions': 150, 'correct': 99, 'accuracy_pct': 66.0, 'tokens_per_question': 1570.3}
+sarvam-105b__medqa_en__adaptive-light__cf-both__s0 {'questions': 40, 'correct': 26, 'accuracy_pct': 65.0, 'tokens_per_question': 139419.7}
+sarvam-105b__medqa_en__adaptive-light__cf-none__s0 {'questions': 40, 'correct': 33, 'accuracy_pct': 82.5, 'tokens_per_question': 60857.9}
+sarvam-105b__medqa_en__zeroshot-light__cf-none__s0 {'questions': 150, 'correct': 133, 'accuracy_pct': 88.67, 'tokens_per_question': 1277.9}
+claude-haiku-5-5__medqa_en__adaptive-light__cf-both__s0 150 135 124 16 5 0.0266
+claude-haiku-5-5__medqa_en__adaptive-light__cf-none__s0 150 135 126 16 7 0.0931
+claude-haiku-5-5__medqa_en__zeroshot-light__cf-none__s0 150 135 130 10 5 0.3018
+sarvam-105b__medqa_en__adaptive-light__cf-both__s0 40 39 26 14 1 0.001
+sarvam-105b__medqa_en__adaptive-light__cf-none__s0 40 39 33 7 1 0.0703
+sarvam-105b__medqa_en__zeroshot-light__cf-none__s0 150 135 133 6 4 0.7539
+new tokens/q {'s105low': 1723.7, 'sarvam105': 1763.3, 's105conv': 407.1, 'adaptive': 2577.1, 'full_norag': 2918.5, 'rag': 2687.2, 'full': 3079.5}
+== Hindi, earlier set (D26)
+hi2en:adaptive {'run': 'runs/20261208T115231Z_medmcqa_oldset_test_hi2en_adaptive_t0.92', 'correct': 109, 'questions': 150, 'accuracy_pct': 72.67, 'tokens_per_question': 3061.5, 'cost_rs_standalone': 25.5462}
+hi2en:s105low {'derived_from': 'runs/20261208T115231Z_medmcqa_oldset_test_hi2en_adaptive_t0.92', 'correct': 110, 'questions': 150}
+hi2en:full_norag {'run': 'runs/20261208T115231Z_medmcqa_oldset_test_hi2en_full_norag_t0.92', 'correct': 110, 'questions': 150, 'accuracy_pct': 73.33, 'tokens_per_question': 3823.0, 'cost_rs_standalone': 31.4961}
+hi:adaptive {'run': 'runs/20261208T162001Z_medmcqa_oldset_test_hi_adaptive_t0.92', 'correct': 110, 'questions': 150, 'accuracy_pct': 73.33, 'tokens_per_question': 2830.2, 'cost_rs_standalone': 23.5394}
+hi:s105low {'derived_from': 'runs/20261208T162001Z_medmcqa_oldset_test_hi_adaptive_t0.92', 'correct': 116, 'questions': 150}
+hi:full_norag {'run': 'runs/20261208T162001Z_medmcqa_oldset_test_hi_full_norag_t0.92', 'correct': 116, 'questions': 150, 'accuracy_pct': 77.33, 'tokens_per_question': 3418.9, 'cost_rs_standalone': 28.0961}
+hi2en claude-haiku-5-5__medmcqa_hi_tt__adaptive-light__cf-both__s0 150 110 107 16 13 0.7111 25659.0
+hi2en claude-haiku-5-5__medmcqa_hi_tt__zeroshot-light__cf-none__s0 150 110 112 12 14 0.845 603.2
+hi2en sarvam-105b__medmcqa_hi_tt__adaptive-light__cf-both__s0 40 25 19 7 1 0.0703 36783.6
+hi2en sarvam-105b__medmcqa_hi_tt__zeroshot-light__cf-none__s0 150 110 99 19 8 0.0522 1570.3
+hi claude-haiku-5-5__medmcqa_hi_native__zeroshot-light__cf-none__s0 150 116 119 12 15 0.7011 705.4
+hi sarvam-105b__medmcqa_hi_native__zeroshot-light__cf-none__s0 150 116 89 32 5 0.0 1752.5
+{}
+== ledger now: calls with cost 2529 total Rs 214.61
+== earlier Hindi set: voting effect (adaptive vs its own stage 1), per question
+hi2en voting fixed 4 broke 5 | full_norag esc% 42.0 catfish runs 45 helped 3 hurt 2
+hi voting fixed 5 broke 11 | full_norag esc% 34.0 catfish runs 35 helped 6 hurt 0
+== same 40 MedQA questions {'questions': 40, 'old:sarvam-105b__medqa_en__zeroshot-light__cf-none__s0': 38, 'old:sarvam-105b__medqa_en__adaptive-light__cf-none__s0': 33, 'old:sarvam-105b__medqa_en__adaptive-light__cf-both__s0': 26, 'new:s105low': 39, 'new:sarvam105': 37, 'new:adaptive': 39, 'new:full_norag': 39}
