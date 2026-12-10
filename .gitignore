@@ -31,3 +31,4 @@ data/superseded_*/
 # RAG corpus (D22): copyrighted textbooks, rebuilt by scripts/build_corpus.py; only its hash is committed
 data/guidelines.jsonl
 ~$*
+code_release/
