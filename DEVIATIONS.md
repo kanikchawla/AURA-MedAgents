@@ -306,6 +306,18 @@ now reports direct Hindi (tables, McNemar, figures) and compares the three input
   On the Hindi sets the final answer missed 7--13 escalated questions that some agent answered correctly.
 - **Who:** requested by the user (paper review).
 
+### D28 (2026-12-14): Two fresh repeats of `full_norag` on MedQA test (Rs 47.17)
+- **Why:** reviewers will ask whether one run per mode is stable (paper revision, item "repeat runs").
+- **What:** `scripts/repeat_run.py` runs the frozen `scripts/run.py` with the call cache disabled (no frozen file
+  changed; the code hash still matches). Two new folders: `runs/20261214T172744Z_medqa_test_full_norag_t0.92` and
+  `runs/20261214T182401Z_medqa_test_full_norag_t0.92`, each with a `repeat.json` note. `scripts/repeat_analysis.py`
+  writes `results/repeat_analysis.json`; `s105low` and `adaptive` are derived from each run's stage-1 and vote answers.
+- **Findings (correct of 150, original + 2 repeats):** s105low 134/135/133, adaptive 135/134/135, full_norag
+  135/133/136. Run-to-run spread (2--3) equals the single-model vs full-system gap, so on English they are tied.
+  Escalated 31/33/31; only 18 escalated in all runs, 46 in any. Repeat 1: full_norag lost to stage 1 by 2 vs 4.
+- **Cost:** Rs 22.90 + Rs 24.27 = Rs 47.17 (user approved about Rs 46). Total spend now Rs 261.78 of Rs 1,000.
+- **Who:** approved by the user ("2 repeats, ~Rs 46").
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only

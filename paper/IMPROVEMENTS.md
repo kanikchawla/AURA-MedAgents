@@ -19,9 +19,9 @@ Ordered by how much each would raise the chance of acceptance.
 
 | Priority | Weakness | Fix | Cost |
 |---|---|---|---|
-| **High** | Test sets of 150: no gain over the best single model is significant | Re-run `s105low`, `sarvam105` and `full_norag` on 500 MedQA + 500 MedMCQA Hindi questions | about Rs 350 at Rs 0.09–0.19 per question per mode (needs your OK; cap Rs 1,000, Rs 214.61 spent) |
+| **High** | Test sets of 150: no gain over the best single model is significant | Re-run `s105low`, `sarvam105` and `full_norag` on 500 MedQA + 500 MedMCQA Hindi questions | about Rs 350 at Rs 0.09–0.19 per question per mode (needs your OK; cap Rs 1,000, Rs 261.78 spent) |
 | **High** | Missing standard baselines: self-consistency (5 samples, majority vote) and always-escalate (team on every question) | Two extra modes on the 3 test sets | self-consistency about Rs 200 (5 calls per question), always-escalate about Rs 50–70 (needs your OK) |
-| Medium | One run per mode; no variance | Repeat `full_norag` and `s105low` 2 more times on one set | about Rs 30 |
+| ~~Medium~~ **Done (D28)** | One run per mode; no variance | Repeated `full_norag` (gives `s105low` and `adaptive` too) 2 more times on MedQA; added to the paper | Rs 47.17 spent |
 | Medium | All agents are Sarvam; no second Indian model family | Add a non-Sarvam agent as Agent B (design change: needs your decision) | depends on the model |
 | Medium | Machine-translated Hindi only | Have 50 questions checked or written by a Hindi-speaking clinician or medical student | time, no money |
 | Low | Threshold chosen for cost, not accuracy | Report a test-set threshold sweep clearly marked as post hoc (no new calls) | free |

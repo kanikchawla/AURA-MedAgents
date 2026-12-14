@@ -1,0 +1,6 @@
+{
+  "repeat": 1,
+  "fresh_calls": true,
+  "script": "scripts/repeat_run.py",
+  "note": "same frozen code, data and settings; call cache disabled (D28)"
+}

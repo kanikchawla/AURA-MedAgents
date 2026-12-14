@@ -359,6 +359,15 @@ Hindi & 87/99 & 51 & 29 & 23 & 18 & 29 & 38 & 0.77 \\
 \end{tabular}
 \end{table}
 
+\textbf{Are the results stable across runs?} We repeated the full \texttt{full\_norag} run on MedQA twice more
+with the call cache disabled, using the same frozen code, data and temperature (0.1). Over the three runs the
+single model (\texttt{s105low}) scored 134, 135 and 133 of 150 (mean 134.0), \texttt{adaptive} 135, 134 and 135
+(mean 134.7), and \texttt{full\_norag} 135, 133 and 136 (mean 134.7). The spread between runs (2--3 questions)
+is as large as the gap between the single model and the full system, so on English the two are tied rather than
+ranked. In one repeat the full system was right on 2 questions where stage 1 was wrong and wrong on 4 where stage 1
+was right. Sampling also moves the gate: 31, 33 and 31 questions were escalated, but only 18 in all three runs and
+46 in at least one.
+
 \subsection{RQ3: Does Textbook Retrieval Help?}
 No. On MedQA, \md{rag} and \md{full} gave exactly the same answers as their no-RAG counterparts. On
 Hindi$\rightarrow$English, \md{rag} vs \md{adaptive} was 1/1 and \md{full} vs \md{full\_norag} 2/3. On escalated
@@ -482,7 +491,7 @@ referral to a clinician.
 \section{Limitations}
 (i) Test sets of 150 questions cannot detect 2--3 point gains; 500--1,000 questions and repeated runs are needed.
 (ii) All agents are Sarvam models, which limits diversity. (iii) The Hindi is machine-translated, not written by
-clinicians or patients. (iv) Each mode was run once. (v) We did not run self-consistency \cite{wang2023selfconsistency}
+clinicians or patients. (iv) Each mode was run once, except \texttt{full\_norag} on MedQA (three runs); repeats on the Hindi sets were not run. (v) We did not run self-consistency \cite{wang2023selfconsistency}
 or an always-escalate configuration on the test sets. (vi) The threshold was chosen for cost, since development
 accuracy was flat across thresholds, and stage-1 confidences are coarse (the single value 0.95 accounts for 35--55\% of them), which limits how
 finely the gate can be tuned. (vii) The 150-question old-vs-new comparison is against Claude Haiku 5.5, a
