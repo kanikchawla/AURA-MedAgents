@@ -296,6 +296,16 @@ now reports direct Hindi (tables, McNemar, figures) and compares the three input
   `results/old_vs_new.json`) pairs these runs with the earlier runs by question ID.
 - **Who:** requested by the user.
 
+### D27 (2026-12-14): Post-hoc gate analysis for the conference paper (no API calls)
+- **Why:** to show whether the confidence gate escalates the right questions, for the paper.
+- **What:** `scripts/gate_analysis.py` reads the existing `full_norag` and `adaptive` test runs (3 main sets and
+  the 2 earlier-set runs of D26) and writes a new file, `results/gate_analysis.json`: stage-1 accuracy on accepted
+  vs escalated questions, per-agent and oracle accuracy on escalated questions, and the AUROC of the stage-1
+  confidence. No result file was edited, no code in `aura/` changed, nothing was spent.
+- **Findings:** accepted stage-1 answers were 87.9--98.3% correct vs 44.2--56.9% on escalated ones; AUROC 0.77--0.93.
+  On the Hindi sets the final answer missed 7--13 escalated questions that some agent answered correctly.
+- **Who:** requested by the user (paper review).
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only

@@ -44,14 +44,20 @@ shubham.ug23@nsut.ac.in}
 \textit{Netaji Subhas University of Technology}\\
 Delhi, India\\
 vaibhav.kumar@nsut.ac.in}
+\and
+\IEEEauthorblockN{M.P.S. Bhatia}
+\IEEEauthorblockA{\textit{Computer Science and Engineering}\\
+\textit{Netaji Subhas University of Technology}\\
+Delhi, India\\
+mpsbhatia@nsut.ac.in}
 }
 \fi
 
 \maketitle
 
 \begin{abstract}
-Multi-agent frameworks in which several large language model (LLM) ``doctor'' agents discuss a case report
-gains over a single model, but they have been built and evaluated with Western models on English text. We first
+Multi-agent frameworks in which several large language model (LLM) ``doctor'' agents discuss a case have
+reported gains over a single model, but they have been built and evaluated with Western models on English text. We first
 ported such a design (complexity-routed MDAgents debate with an always-on Catfish dissent agent and an
 IndicTrans2 translation layer) to the Indian model Sarvam-105B. It was less accurate than a single call (65.0\%
 vs 95.0\% on the same 40 MedQA questions) at 20--100 times the tokens. We therefore propose AURA-MedAgents, a
@@ -64,7 +70,8 @@ on directly read Hindi MedMCQA (70.7\% for Sarvam-105B at medium effort, $p=0.11
 back to English, with a valid answer on every question. It significantly outperformed the earlier debate system on
 identical questions (135 vs 124 of 150, $p=0.027$; 39 vs 26 of 40, $p=0.001$) using 2.6--2.9k instead of
 61k--292k tokens per question. No gain over the strongest single model was significant, textbook retrieval did not
-help, and translating Hindi to English did not help. The full study cost INR 214.61.
+help, and translating Hindi to English did not help. The gate itself was informative: stage-1 answers it accepted
+were 88--98\% correct, against 44--57\% for those it escalated. The full study cost INR 214.61.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -99,6 +106,8 @@ read in three forms (original English, direct Hindi, Hindi translated back to En
 development-only tuning, paired exact McNemar tests, and a replication on a second Hindi test set.
 \item \textbf{A paired comparison with a debate-style port} on identical questions, showing that the gated design
 is significantly more accurate at 1/20 to 1/100 of the tokens.
+\item \textbf{An analysis of the gate}: self-reported confidence separates easy from hard questions (AUROC
+0.77--0.93), and an oracle over the agents shows how much a better aggregator could still gain.
 \item \textbf{Negative results}: no significant gain over the strongest single model at $n=150$, no benefit from
 textbook retrieval or from translating Hindi to English, and a case where voting without a critic hurt.
 \end{enumerate}
@@ -319,6 +328,37 @@ Stage~1 116), and Catfish fixed 6 and broke none, restoring \md{full\_norag} to 
 unanimous team, Selective Catfish cannot repeat the damage of the earlier always-on critic, which lowered
 Sarvam-105B's MedQA accuracy from 82.5\% to 65.0\% (Table~\ref{tab:oldnew}).
 
+\textbf{Does the gate escalate the right questions?} A post-hoc analysis of the same logs (Table~\ref{tab:gate})
+shows that it does. Stage-1 answers accepted by the gate were 98.3\% correct on MedQA (117/119) and 87.9--94.3\%
+on the Hindi sets, while stage-1 accuracy on the escalated questions was only 44.2--56.9\%. The stage-1 confidence
+predicts a correct stage-1 answer with an AUROC of 0.93 on MedQA and 0.77--0.88 on the Hindi sets. The oracle
+column counts escalated questions that at least one of Stage~1, A and B answered correctly: on the Hindi sets the
+final answer missed 7--13 such questions, so a better aggregator has room to improve; on 12 of 31 escalated MedQA
+questions no agent was right, which no aggregation can fix.
+
+\begin{table}[t]
+\centering
+\caption{Gate analysis (\md{full\_norag} runs). Acc.: stage-1 answers accepted by the gate (correct/total).
+On escalated questions: correct answers of Stage~1 (S1), Agent A, Agent B, the final answer, and the oracle (any of
+S1, A, B right). AUROC: stage-1 confidence as a predictor of a correct stage-1 answer (all 150 questions).}
+\label{tab:gate}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Set & Acc. & Esc. & S1 & A & B & Final & Oracle & AUROC \\
+\midrule
+MedQA (En) & 117/119 & 31 & 17 & 17 & 12 & 18 & 19 & 0.93 \\
+Hi$\rightarrow$En & 74/81 & 69 & 32 & 33 & 30 & 36 & 46 & 0.82 \\
+Hindi & 95/107 & 43 & 19 & 22 & 10 & 20 & 27 & 0.81 \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Replication: earlier architecture's Hindi set}} \\
+Hi$\rightarrow$En & 82/87 & 63 & 28 & 25 & 27 & 28 & 41 & 0.88 \\
+Hindi & 87/99 & 51 & 29 & 23 & 18 & 29 & 38 & 0.77 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{RQ3: Does Textbook Retrieval Help?}
 No. On MedQA, \md{rag} and \md{full} gave exactly the same answers as their no-RAG counterparts. On
 Hindi$\rightarrow$English, \md{rag} vs \md{adaptive} was 1/1 and \md{full} vs \md{full\_norag} 2/3. On escalated
@@ -414,7 +454,8 @@ Per 150 questions, \md{sarvam105} cost INR 13.81 on MedQA, \md{adaptive} INR 20.
 on Hindi$\rightarrow$English, where escalation is most frequent, \md{full\_norag} cost INR 28.23 vs 12.89. The gated
 system thus costs about 1.5$\times$ (English) to 2.2$\times$ (Hindi$\rightarrow$English) one Sarvam-105B call, or
 INR 0.13--0.20 per question. The whole study, including development, pings and the replication, cost INR 214.61 for
-2,529 logged API calls.
+2,529 logged API calls. Model time per question for \md{full\_norag} was 6.0\,s on MedQA and 14.3--14.9\,s on the
+Hindi test sets, where more questions are escalated.
 
 % =====================================================================================================
 \section{Discussion}
@@ -427,7 +468,9 @@ combining several opinions can help modestly.
 \textbf{What the gate buys.} The gate makes a team affordable: four of five English questions never need it, and
 escalation rises with input noise. The replication shows that a plain vote can overturn correct confident-ish
 stage-1 answers; adjudicating only disagreements recovered them. The JSON output removed the parsing failures that
-had dominated the earlier system's Hindi errors.
+had dominated the earlier system's Hindi errors. The gap between the final answer and the oracle on the Hindi sets
+(Table~\ref{tab:gate}) suggests that the aggregation step, not the number of agents, is the main lever for
+future gains, for example confidence-weighted voting or a Catfish that sees calibrated agent reliabilities.
 
 \textbf{Implications for Indian-language deployment.} For Hindi input, reading the question directly was at least
 as good as an IndicTrans2 round trip, which also introduced clinically meaningful term errors. A cheap gated design
@@ -441,7 +484,8 @@ referral to a clinician.
 (ii) All agents are Sarvam models, which limits diversity. (iii) The Hindi is machine-translated, not written by
 clinicians or patients. (iv) Each mode was run once. (v) We did not run self-consistency \cite{wang2023selfconsistency}
 or an always-escalate configuration on the test sets. (vi) The threshold was chosen for cost, since development
-accuracy was flat across thresholds. (vii) The 150-question old-vs-new comparison is against Claude Haiku 5.5, a
+accuracy was flat across thresholds, and stage-1 confidences are coarse (the single value 0.95 accounts for 35--55\% of them), which limits how
+finely the gate can be tuned. (vii) The 150-question old-vs-new comparison is against Claude Haiku 5.5, a
 different backbone, and the earlier system's losses partly reflect engineering failures. (viii) No correction for
 multiple comparisons was applied. (ix) Rupee prices are provisional; token counts are exact. (x) The tasks are
 multiple-choice exam questions, not clinical cases, and the system is not intended for clinical use.
@@ -458,7 +502,7 @@ and open-ended diagnostic tasks with clinician review.
 
 \ifblind\else
 \section*{Acknowledgment}
-We thank Prof. M.P.S. Bhatia (CSE, NSUT) for supervising this work, and the authors and maintainers of MedQA, MedMCQA, MedRAG and IndicTrans2, and Sarvam AI for API access.
+We thank the authors and maintainers of MedQA, MedMCQA, MedRAG and IndicTrans2, and Sarvam AI for API access.
 % Disclosure of AI assistance: adapt to the venue's policy before submission.
 The authors used an AI assistant for programming support and for editing the text; all experiments, analyses and
 claims were checked by the authors, who take full responsibility for the content.
