@@ -328,6 +328,17 @@ now reports direct Hindi (tables, McNemar, figures) and compares the three input
 - **Correction:** the paper's total spend was still the pre-D28 figure; now Rs 261.78 for 2,993 calls.
 - **Who:** requested by the user ("do free ones").
 
+### D30 (2026-12-16): Choosing a voting rule on a Hindi dev set (plan written before the run)
+- **Data:** `data/medmcqa_dev94_hi.jsonl`, from the earlier project's unused 100-question Hindi dev split. 6 of the 100
+  were in this project's Hindi test sets and were dropped (`scripts/build_hindi_dev94.py`).
+- **Run:** `full_norag` with threshold 1.01, so all three agents answer every question; frozen code unchanged. Cap Rs 30.
+- **Rules, fixed in advance** in `scripts/vote_rules_hindi_dev.py`: majority, sum of confidences, most confident agent,
+  Agent A first, more confident of stage 1 and Agent A. All are applied after the frozen gate (0.92).
+- **Pass mark, fixed in advance:** adopt the best rule only if it gets at least 3 more of 94 right than the current
+  system (majority + Selective Catfish). Only then is it applied, once, to the saved Hindi test answers.
+- **Caveat:** the per-agent test totals in the D27 gate table were already known when the rules were listed.
+- **Who:** approved by the user ("Yes, run it", about Rs 30).
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only

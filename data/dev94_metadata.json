@@ -1,0 +1,14 @@
+{
+  "rows": 94,
+  "from": "btp_experiments/btp_code/data/medmcqa_bdev_hi_native/test.jsonl",
+  "from_sha256": "c71c618bed7a110434c2c23248a2bebb0a5e5662801eac65682077f345df0528",
+  "sha256": "a5fb8896902088c569cc3fb75969bf3994e486a9efd3d1c4365d46e1fd96369c",
+  "dropped_in_test": [
+    "medmcqa-5515fbdd-b28a-4493-914c-b8cefe901334",
+    "medmcqa-c5bc52bf-c316-48d2-9c03-ed4ac17338ab",
+    "medmcqa-ca34b209-b2de-4643-b1a6-a2e8b7c3e356",
+    "medmcqa-cac444fd-aa7a-4b1d-9940-826b0a6af137",
+    "medmcqa-ea6a7fd2-866e-4934-b05d-e2c642af9994",
+    "medmcqa-f1f6d835-f4cb-4adf-84e4-11036fa0d986"
+  ]
+}
