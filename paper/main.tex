@@ -19,6 +19,15 @@
 
 \newcommand{\md}[1]{\texttt{#1}}
 
+% Starts a new row of authors (two per row).
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}%
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}%
+}
+\makeatother
+
 \begin{document}
 
 \title{Ask the Team Only When Unsure: Confidence-Gated\\ Multi-Agent Medical Question Answering with an\\ Indian LLM in English and Hindi}
@@ -27,12 +36,18 @@
 \author{\IEEEauthorblockN{Anonymous Authors}\IEEEauthorblockA{Paper under double-blind review}}
 \else
 \author{
+\IEEEauthorblockN{M.P.S. Bhatia}
+\IEEEauthorblockA{\textit{Computer Science and Engineering}\\
+\textit{Netaji Subhas University of Technology}\\
+Delhi, India\\
+mpsbhatia@nsut.ac.in}
+\and
 \IEEEauthorblockN{Kanik Chawla}
 \IEEEauthorblockA{\textit{Computer Science and Engineering}\\
 \textit{Netaji Subhas University of Technology}\\
 Delhi, India\\
 kanik.chawla@nsut.ac.in}
-\and
+\linebreakand
 \IEEEauthorblockN{Shubham}
 \IEEEauthorblockA{\textit{Computer Science and Engineering}\\
 \textit{Netaji Subhas University of Technology}\\
@@ -44,12 +59,6 @@ shubham.ug23@nsut.ac.in}
 \textit{Netaji Subhas University of Technology}\\
 Delhi, India\\
 vaibhav.kumar@nsut.ac.in}
-\and
-\IEEEauthorblockN{M.P.S. Bhatia}
-\IEEEauthorblockA{\textit{Computer Science and Engineering}\\
-\textit{Netaji Subhas University of Technology}\\
-Delhi, India\\
-mpsbhatia@nsut.ac.in}
 }
 \fi
 
