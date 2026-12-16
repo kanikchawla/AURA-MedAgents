@@ -71,7 +71,7 @@ back to English, with a valid answer on every question. It significantly outperf
 identical questions (135 vs 124 of 150, $p=0.027$; 39 vs 26 of 40, $p=0.001$) using 2.6--2.9k instead of
 61k--292k tokens per question. No gain over the strongest single model was significant, textbook retrieval did not
 help, and translating Hindi to English did not help. The gate itself was informative: stage-1 answers it accepted
-were 88--98\% correct, against 44--57\% for those it escalated. The full study cost INR 261.78.
+were 88--98\% correct, against 44--57\% for those it escalated. The full study cost INR 288.42.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -219,7 +219,8 @@ Mode & Description \\
 \section{Experimental Setup}
 \textbf{Data.} MedQA-USMLE \cite{jin2021medqa}: 150 test-split questions (the same 150 used by our earlier
 architecture) and 30 train-split development questions. MedMCQA \cite{pal2022medmcqa}: 150 validation-split test
-questions and 30 development questions. All samples are drawn with a fixed seed from pinned dataset revisions.
+questions and 30 development questions, plus 94 further direct-Hindi development questions used only to compare
+voting rules. All samples are drawn with a fixed seed from pinned dataset revisions.
 Each MedMCQA question and option was translated to Hindi offline with IndicTrans2 (distilled 200M, beam 5) and
 back to English, giving three forms of the same questions: \emph{original English} (control), \emph{direct Hindi},
 and \emph{Hindi$\rightarrow$English}, i.e.\ what a translation layer hands to an English-reasoning system
@@ -470,8 +471,8 @@ level or slightly ahead on this set (119 direct Hindi, 112 Hindi$\rightarrow$Eng
 Per 150 questions, \md{sarvam105} cost INR 13.81 on MedQA, \md{adaptive} INR 20.19 and \md{full\_norag} INR 22.84;
 on Hindi$\rightarrow$English, where escalation is most frequent, \md{full\_norag} cost INR 28.23 vs 12.89. The gated
 system thus costs about 1.5$\times$ (English) to 2.2$\times$ (Hindi$\rightarrow$English) one Sarvam-105B call, or
-INR 0.13--0.20 per question. The whole study, including development, pings, the replication and the repeated runs, cost INR 261.78 for
-2,993 logged API calls. Model time per question for \md{full\_norag} was 6.0\,s on MedQA and 14.3--14.9\,s on the
+INR 0.13--0.20 per question. The whole study, including development, pings, the replication, the repeated runs and the voting-rule study, cost INR 288.42 for
+3,312 logged API calls. Model time per question for \md{full\_norag} was 6.0\,s on MedQA and 14.3--14.9\,s on the
 Hindi test sets, where more questions are escalated.
 
 % =====================================================================================================
@@ -486,11 +487,16 @@ combining several opinions can help modestly.
 escalation rises with input noise. The replication shows that a plain vote can overturn correct confident-ish
 stage-1 answers; adjudicating only disagreements recovered them. The JSON output removed the parsing failures that
 had dominated the earlier system's Hindi errors. The gap between the final answer and the oracle on the Hindi sets
-(Table~\ref{tab:gate}) suggests that the aggregation step, not the number of agents, is the main lever for
-future gains there. We could not select a better rule: on the 30 English development questions, the only ones with
-all three votes logged, the majority vote (26 correct) already equals the oracle, and a confidence-weighted vote also
-scores 26. We therefore kept the majority vote and did not try other rules on the test sets. Choosing one needs a
-larger Hindi development set.
+(Table~\ref{tab:gate}) suggests that aggregation leaves room for improvement there, but simple rules do not capture it.
+
+\textbf{Can a better voting rule help?} On 94 separate Hindi development questions with all three votes, we compared
+five rules (majority, sum of confidences, most confident agent, Agent A first, and the more confident of stage 1 and
+Agent A), fixed in advance together with a pass mark of three more correct answers than the current system, the
+spread seen between repeated runs. None passed: the current system and the plain majority scored 70, the others
+67--69, and the oracle 76. On the 30 English development questions the majority already equals the oracle (26). We
+therefore kept the system unchanged and tried no other rule on the test sets. Stage 1 alone also scored 70 on this
+Hindi set, so the team added nothing there. Escalating every question scored 70 as well, at 5,289 instead of 3,807
+tokens per question, so on these questions the gate saved 28\% of the tokens at equal accuracy.
 
 \textbf{Implications for Indian-language deployment.} For Hindi input, reading the question directly was at least
 as good as an IndicTrans2 round trip, which also introduced clinically meaningful term errors. A cheap gated design

@@ -1,0 +1,22 @@
+{
+ "run": "20261216T172808Z_medmcqa_dev94_hi_full_norag_t1.01",
+ "questions": 94,
+ "escalated_at_gate": 37,
+ "correct": {
+  "current (majority + catfish)": 70,
+  "stage1_only": 70,
+  "majority": 70,
+  "sum_of_confidences": 69,
+  "most_confident_agent": 69,
+  "agent_a_first": 67,
+  "stage1_and_a_by_confidence": 69
+ },
+ "oracle": 76,
+ "margin_needed": 3,
+ "best_rule": "majority",
+ "gain_over_current": 0,
+ "adopt": false,
+ "always_escalate_correct": 70,
+ "tokens_per_question_always_escalate": 5288.9,
+ "tokens_per_question_gated": 3807.4
+}

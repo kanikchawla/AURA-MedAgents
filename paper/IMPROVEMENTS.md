@@ -19,14 +19,14 @@ Ordered by how much each would raise the chance of acceptance.
 
 | Priority | Weakness | Fix | Cost |
 |---|---|---|---|
-| **High** | Test sets of 150: no gain over the best single model is significant | Re-run `s105low`, `sarvam105` and `full_norag` on 500 MedQA + 500 MedMCQA Hindi questions | about Rs 350 at Rs 0.09–0.19 per question per mode (needs your OK; cap Rs 1,000, Rs 261.78 spent) |
+| **High** | Test sets of 150: no gain over the best single model is significant | Re-run `s105low`, `sarvam105` and `full_norag` on 500 MedQA + 500 MedMCQA Hindi questions | about Rs 350 at Rs 0.09–0.19 per question per mode (needs your OK; cap Rs 1,000, Rs 288.42 spent) |
 | **High** | Missing standard baselines: self-consistency (5 samples, majority vote) and always-escalate (team on every question) | Two extra modes on the 3 test sets | self-consistency about Rs 200 (5 calls per question), always-escalate about Rs 50–70 (needs your OK) |
 | ~~Medium~~ **Done (D28)** | One run per mode; no variance | Repeated `full_norag` (gives `s105low` and `adaptive` too) 2 more times on MedQA; added to the paper | Rs 47.17 spent |
 | Medium | All agents are Sarvam; no second Indian model family | Add a non-Sarvam agent as Agent B (design change: needs your decision) | depends on the model |
 | Medium | Machine-translated Hindi only | Have 50 questions checked or written by a Hindi-speaking clinician or medical student | time, no money |
 | Low | Threshold chosen for cost, not accuracy | Report a test-set threshold sweep clearly marked as post hoc (no new calls) | free |
 | ~~Low~~ **Done (D29)** | No error analysis by question type | In the paper; per-question table in `results/error_analysis.md`. Ask a clinician to confirm the types | free |
-| Medium | Majority vote misses right answers on Hindi | Dev has no Hindi team run, so no rule can be chosen yet. Run the team on a Hindi dev set, choose a rule there, then test once | needs your OK |
+| ~~Medium~~ **Done (D30)** | Majority vote misses right answers on Hindi | Five rules compared on 94 Hindi dev questions; none beat the current system, so nothing changed. In the paper | Rs 26.64 spent |
 
 ## Before submission
 

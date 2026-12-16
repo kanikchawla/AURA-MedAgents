@@ -337,6 +337,11 @@ now reports direct Hindi (tables, McNemar, figures) and compares the three input
 - **Pass mark, fixed in advance:** adopt the best rule only if it gets at least 3 more of 94 right than the current
   system (majority + Selective Catfish). Only then is it applied, once, to the saved Hindi test answers.
 - **Caveat:** the per-agent test totals in the D27 gate table were already known when the rules were listed.
+- **Result:** no rule adopted, design unchanged, test sets not touched. Correct of 94: current 70, majority 70, sum of
+  confidences 69, most confident agent 69, stage 1/A by confidence 69, Agent A first 67, oracle 76. Stage 1 alone 70.
+  The gate escalated 37. Always escalating also gave 70, at 5,288.9 vs 3,807.4 tokens per question (these last two
+  figures were added to the script after the choice). `results/vote_rules_hindi_dev.json`.
+- **Cost:** Rs 26.64. Total spend Rs 288.42 of Rs 1,000 (3,312 calls).
 - **Who:** approved by the user ("Yes, run it", about Rs 30).
 
 ## Open issues (Stop 1, 2026-12-07)

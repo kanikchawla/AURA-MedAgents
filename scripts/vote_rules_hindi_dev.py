@@ -68,6 +68,14 @@ def main():
     out = {"run": folders[0].name, "questions": len(rows), "escalated_at_gate": esc, "correct": correct,
            "oracle": oracle, "margin_needed": MARGIN, "best_rule": best, "gain_over_current": correct[best] - cur,
            "adopt": correct[best] - cur >= MARGIN}
+    # Reported after the choice above (not used for it): the same run without the gate, i.e. always escalate.
+    out["always_escalate_correct"] = sum(r["prediction"] == r["gold"] for r in rows)
+    def tok(calls):
+        return sum((c.get("prompt_tokens") or 0) + (c.get("completion_tokens") or 0) for c in calls)
+    passed = [r["agents"][0].get("valid") and conf(r["agents"][0]) >= GATE for r in rows]
+    out["tokens_per_question_always_escalate"] = round(sum(tok(r["calls"]) for r in rows) / len(rows), 1)
+    out["tokens_per_question_gated"] = round(sum(tok(r["calls"][:1] if p else r["calls"])
+                                                 for r, p in zip(rows, passed)) / len(rows), 1)
     (ROOT / "results" / "vote_rules_hindi_dev.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))
 
