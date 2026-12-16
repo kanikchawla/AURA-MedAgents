@@ -25,7 +25,8 @@ Ordered by how much each would raise the chance of acceptance.
 | Medium | All agents are Sarvam; no second Indian model family | Add a non-Sarvam agent as Agent B (design change: needs your decision) | depends on the model |
 | Medium | Machine-translated Hindi only | Have 50 questions checked or written by a Hindi-speaking clinician or medical student | time, no money |
 | Low | Threshold chosen for cost, not accuracy | Report a test-set threshold sweep clearly marked as post hoc (no new calls) | free |
-| Low | No error analysis by question type | Categorise the 15 MedQA errors (knowledge, reasoning, translation, parsing) | free, manual |
+| ~~Low~~ **Done (D29)** | No error analysis by question type | In the paper; per-question table in `results/error_analysis.md`. Ask a clinician to confirm the types | free |
+| Medium | Majority vote misses right answers on Hindi | Dev has no Hindi team run, so no rule can be chosen yet. Run the team on a Hindi dev set, choose a rule there, then test once | needs your OK |
 
 ## Before submission
 

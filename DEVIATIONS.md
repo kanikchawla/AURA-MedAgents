@@ -318,6 +318,16 @@ now reports direct Hindi (tables, McNemar, figures) and compares the three input
 - **Cost:** Rs 22.90 + Rs 24.27 = Rs 47.17 (user approved about Rs 46). Total spend now Rs 261.78 of Rs 1,000.
 - **Who:** approved by the user ("2 repeats, ~Rs 46").
 
+### D29 (2026-12-16): Voting-rule check on dev, error analysis, tokens chart (no API calls)
+- **Voting rules:** `scripts/vote_rules_dev.py` scored four rules on the MedQA dev run (30 questions, the only dev run
+  with all three votes). Majority 26, sum of confidences 26, Agent A only 26, most confident agent 25; oracle 26.
+  No rule can beat the majority vote there, so the design is unchanged and no rule was tried on any test set.
+- **Error analysis:** `scripts/error_analysis.py` writes `results/error_analysis.json` and `.md`. Counts come from the
+  logs; the error types are a manual reading drafted with AI assistance, not checked by a clinician.
+- **Chart:** `scripts/plot_tokens.py`; in the paper it replaces `old_vs_new.png`, which is kept in `results/figures/`.
+- **Correction:** the paper's total spend was still the pre-D28 figure; now Rs 261.78 for 2,993 calls.
+- **Who:** requested by the user ("do free ones").
+
 ## Open issues (Stop 1, 2026-12-07)
 
 - **O1: Sarvam-30B availability.** The public Sarvam docs (checked 2026-12-07) list only

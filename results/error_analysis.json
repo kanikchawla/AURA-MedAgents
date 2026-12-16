@@ -1,0 +1,250 @@
+{
+ "errors": 15,
+ "by_type": {
+  "confused similar conditions": 4,
+  "needs an image the model never sees": 3,
+  "wrong medical fact or association": 4,
+  "wrong next step (management or ethics)": 4
+ },
+ "escalated": 13,
+ "three_agents_same_wrong_answer": 8,
+ "some_agent_right": 1,
+ "wrong_in_all_3_runs": 10,
+ "image_questions": 9,
+ "image_questions_wrong": 3,
+ "items": [
+  {
+   "id": "medqa-test-00822",
+   "type": "confused similar conditions",
+   "note": "chose carotenemia and dismissed the raised direct bilirubin as a data error",
+   "gold": "C",
+   "predicted": "D",
+   "escalated": true,
+   "valid_votes": [
+    "D",
+    "A",
+    "B"
+   ],
+   "three_agents_same_wrong_answer": false,
+   "some_agent_right": false,
+   "runs_wrong": 1
+  },
+  {
+   "id": "medqa-test-00340",
+   "type": "needs an image the model never sees",
+   "note": "CT scan not available as text; stage 1 and Agent A gave no valid answer",
+   "gold": "D",
+   "predicted": "A",
+   "escalated": true,
+   "valid_votes": [
+    "A"
+   ],
+   "three_agents_same_wrong_answer": false,
+   "some_agent_right": false,
+   "runs_wrong": 3
+  },
+  {
+   "id": "medqa-test-00579",
+   "type": "wrong medical fact or association",
+   "note": "right disease, wrong description of the bone lesion",
+   "gold": "D",
+   "predicted": "A",
+   "escalated": true,
+   "valid_votes": [
+    "A",
+    "D",
+    "A"
+   ],
+   "three_agents_same_wrong_answer": false,
+   "some_agent_right": true,
+   "runs_wrong": 3
+  },
+  {
+   "id": "medqa-test-01184",
+   "type": "wrong medical fact or association",
+   "note": "wrong artery for the posterior septum",
+   "gold": "D",
+   "predicted": "C",
+   "escalated": true,
+   "valid_votes": [
+    "C",
+    "C",
+    "C"
+   ],
+   "three_agents_same_wrong_answer": true,
+   "some_agent_right": false,
+   "runs_wrong": 2
+  },
+  {
+   "id": "medqa-test-00587",
+   "type": "needs an image the model never sees",
+   "note": "ultrasound not available; chose the classic diabetic anomaly, key is ventricular septal defect",
+   "gold": "D",
+   "predicted": "B",
+   "escalated": true,
+   "valid_votes": [
+    "B",
+    "B",
+    "B"
+   ],
+   "three_agents_same_wrong_answer": true,
+   "some_agent_right": false,
+   "runs_wrong": 3
+  },
+  {
+   "id": "medqa-test-00106",
+   "type": "wrong next step (management or ethics)",
+   "note": "chose repeat CT for a growing nodule, key is PET",
+   "gold": "B",
+   "predicted": "A",
+   "escalated": true,
+   "valid_votes": [
+    "A",
+    "A",
+    "A"
+   ],
+   "three_agents_same_wrong_answer": true,
+   "some_agent_right": false,
+   "runs_wrong": 2
+  },
+  {
+   "id": "medqa-test-00307",
+   "type": "wrong next step (management or ethics)",
+   "note": "chose the court, key is another family member",
+   "gold": "C",
+   "predicted": "B",
+   "escalated": true,
+   "valid_votes": [
+    "B",
+    "B",
+    "B"
+   ],
+   "three_agents_same_wrong_answer": true,
+   "some_agent_right": false,
+   "runs_wrong": 2
+  },
+  {
+   "id": "medqa-test-00265",
+   "type": "confused similar conditions",
+   "note": "chose a pleural tumour over lung cancer after asbestos and smoking",
+   "gold": "D",
+   "predicted": "A",
+   "escalated": true,
+   "valid_votes": [
+    "A",
+    "A",
+    "A"
+   ],
+   "three_agents_same_wrong_answer": true,
+   "some_agent_right": false,
+   "runs_wrong": 3
+  },
+  {
+   "id": "medqa-test-00993",
+   "type": "wrong medical fact or association",
+   "note": "wrong most concerning complication after thrombolysis",
+   "gold": "A",
+   "predicted": "C",
+   "escalated": true,
+   "valid_votes": [
+    "D",
+    "C",
+    "C"
+   ],
+   "three_agents_same_wrong_answer": false,
+   "some_agent_right": false,
+   "runs_wrong": 3
+  },
+  {
+   "id": "medqa-test-00228",
+   "type": "confused similar conditions",
+   "note": "chose dengue over chikungunya",
+   "gold": "A",
+   "predicted": "B",
+   "escalated": false,
+   "valid_votes": [
+    "B"
+   ],
+   "three_agents_same_wrong_answer": false,
+   "some_agent_right": false,
+   "runs_wrong": 1
+  },
+  {
+   "id": "medqa-test-00284",
+   "type": "needs an image the model never sees",
+   "note": "cardiac curve not available; chose preload reduction, key describes digoxin",
+   "gold": "A",
+   "predicted": "B",
+   "escalated": true,
+   "valid_votes": [
+    "C",
+    "B"
+   ],
+   "three_agents_same_wrong_answer": false,
+   "some_agent_right": false,
+   "runs_wrong": 3
+  },
+  {
+   "id": "medqa-test-00285",
+   "type": "wrong next step (management or ethics)",
+   "note": "chose to confirm adrenal insufficiency first, key is to treat",
+   "gold": "C",
+   "predicted": "D",
+   "escalated": true,
+   "valid_votes": [
+    "D",
+    "D",
+    "D"
+   ],
+   "three_agents_same_wrong_answer": true,
+   "some_agent_right": false,
+   "runs_wrong": 3
+  },
+  {
+   "id": "medqa-test-00044",
+   "type": "confused similar conditions",
+   "note": "chose fibroids over adenomyosis",
+   "gold": "A",
+   "predicted": "C",
+   "escalated": true,
+   "valid_votes": [
+    "C",
+    "C",
+    "C"
+   ],
+   "three_agents_same_wrong_answer": true,
+   "some_agent_right": false,
+   "runs_wrong": 3
+  },
+  {
+   "id": "medqa-test-00564",
+   "type": "wrong next step (management or ethics)",
+   "note": "chose adding bupropion, key is lowering the citalopram dose",
+   "gold": "A",
+   "predicted": "B",
+   "escalated": false,
+   "valid_votes": [
+    "B"
+   ],
+   "three_agents_same_wrong_answer": false,
+   "some_agent_right": false,
+   "runs_wrong": 3
+  },
+  {
+   "id": "medqa-test-00909",
+   "type": "wrong medical fact or association",
+   "note": "chose tetralogy of Fallot for Down syndrome, key is omphalocele",
+   "gold": "B",
+   "predicted": "A",
+   "escalated": true,
+   "valid_votes": [
+    "A",
+    "A",
+    "A"
+   ],
+   "three_agents_same_wrong_answer": true,
+   "some_agent_right": false,
+   "runs_wrong": 3
+  }
+ ]
+}

@@ -71,7 +71,7 @@ back to English, with a valid answer on every question. It significantly outperf
 identical questions (135 vs 124 of 150, $p=0.027$; 39 vs 26 of 40, $p=0.001$) using 2.6--2.9k instead of
 61k--292k tokens per question. No gain over the strongest single model was significant, textbook retrieval did not
 help, and translating Hindi to English did not help. The gate itself was informative: stage-1 answers it accepted
-were 88--98\% correct, against 44--57\% for those it escalated. The full study cost INR 214.61.
+were 88--98\% correct, against 44--57\% for those it escalated. The full study cost INR 261.78.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -368,6 +368,14 @@ ranked. In one repeat the full system was right on 2 questions where stage 1 was
 was right. Sampling also moves the gate: 31, 33 and 31 questions were escalated, but only 18 in all three runs and
 46 in at least one.
 
+\textbf{What goes wrong?} We read the 15 questions that \md{full\_norag} missed in the original MedQA run. Three
+refer to an image or graph that is not in the text; nine such questions were found in the test set. Of the rest,
+four confused similar conditions (e.g.\ dengue and chikungunya), four chose a different next step in management or
+ethics, and four got a medical fact or association wrong. These types are our own reading, not a clinician's. The gate
+escalated 13 of the 15, but in 8 all three agents gave the same wrong answer, and in only one did any agent have the
+right one. Ten of the 15 were wrong in all three runs. The remaining English errors are thus mostly shared by the
+whole team, which a vote or a critic cannot repair.
+
 \subsection{RQ3: Does Textbook Retrieval Help?}
 No. On MedQA, \md{rag} and \md{full} gave exactly the same answers as their no-RAG counterparts. On
 Hindi$\rightarrow$English, \md{rag} vs \md{adaptive} was 1/1 and \md{full} vs \md{full\_norag} 2/3. On escalated
@@ -405,14 +413,14 @@ were the weak point in every form: 15/33 vs 98/117 on other subjects for \md{sar
 
 \subsection{RQ5: Comparison with the Earlier Debate Architecture}
 \label{sec:oldnew}
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.9\textwidth]{figs/old_vs_new.png}
-\caption{Earlier (grey) vs new (orange) architecture on the same 150 MedQA questions: accuracy (left) and tokens
-per question on a log scale (right). Hatched: the earlier Sarvam multi-agent runs covered only the first 40
-questions.}
+\includegraphics[width=\columnwidth]{figs/accuracy_vs_tokens.png}
+\caption{Accuracy against tokens per question on the same MedQA questions; up and to the left is better. Debate:
+the earlier MDAgents port; critic: always-on Catfish. Hollow markers (*): runs that covered only the first 40
+questions. \md{adaptive} is in Table~\ref{tab:oldnew}.}
 \label{fig:oldnew}
-\end{figure*}
+\end{figure}
 
 \begin{table}[t]
 \centering
@@ -462,8 +470,8 @@ level or slightly ahead on this set (119 direct Hindi, 112 Hindi$\rightarrow$Eng
 Per 150 questions, \md{sarvam105} cost INR 13.81 on MedQA, \md{adaptive} INR 20.19 and \md{full\_norag} INR 22.84;
 on Hindi$\rightarrow$English, where escalation is most frequent, \md{full\_norag} cost INR 28.23 vs 12.89. The gated
 system thus costs about 1.5$\times$ (English) to 2.2$\times$ (Hindi$\rightarrow$English) one Sarvam-105B call, or
-INR 0.13--0.20 per question. The whole study, including development, pings and the replication, cost INR 214.61 for
-2,529 logged API calls. Model time per question for \md{full\_norag} was 6.0\,s on MedQA and 14.3--14.9\,s on the
+INR 0.13--0.20 per question. The whole study, including development, pings, the replication and the repeated runs, cost INR 261.78 for
+2,993 logged API calls. Model time per question for \md{full\_norag} was 6.0\,s on MedQA and 14.3--14.9\,s on the
 Hindi test sets, where more questions are escalated.
 
 % =====================================================================================================
@@ -479,7 +487,10 @@ escalation rises with input noise. The replication shows that a plain vote can o
 stage-1 answers; adjudicating only disagreements recovered them. The JSON output removed the parsing failures that
 had dominated the earlier system's Hindi errors. The gap between the final answer and the oracle on the Hindi sets
 (Table~\ref{tab:gate}) suggests that the aggregation step, not the number of agents, is the main lever for
-future gains, for example confidence-weighted voting or a Catfish that sees calibrated agent reliabilities.
+future gains there. We could not select a better rule: on the 30 English development questions, the only ones with
+all three votes logged, the majority vote (26 correct) already equals the oracle, and a confidence-weighted vote also
+scores 26. We therefore kept the majority vote and did not try other rules on the test sets. Choosing one needs a
+larger Hindi development set.
 
 \textbf{Implications for Indian-language deployment.} For Hindi input, reading the question directly was at least
 as good as an IndicTrans2 round trip, which also introduced clinically meaningful term errors. A cheap gated design

@@ -1,0 +1,11 @@
+{
+ "run": "20261207T203828Z_medqa_dev_full_norag_t1.01",
+ "questions": 30,
+ "correct": {
+  "majority (current)": 26,
+  "sum of confidences": 26,
+  "most confident agent": 25,
+  "agent_a only, else stage1": 26
+ },
+ "oracle_any_agent_right": 26
+}
